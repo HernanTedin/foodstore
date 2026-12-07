@@ -22,7 +22,7 @@ export const NAV: NavItem[] = [
     roles: ["ADMIN", "STOCK", "PEDIDOS", "CLIENT"],
     disponible: true,
   },
-  { label: "Catálogo", to: "/catalogo", roles: ["CLIENT"], disponible: false },
+  { label: "Catálogo", to: "/catalogo", roles: ["CLIENT"], disponible: true },
   {
     label: "Mis pedidos",
     to: "/mis-pedidos",
@@ -41,7 +41,7 @@ export const NAV: NavItem[] = [
     roles: ["ADMIN", "STOCK"],
     disponible: false,
   },
-  { label: "Usuarios", to: "/Usuarios", roles: ["ADMIN"], disponible: false },
+  { label: "Usuarios", to: "/usuarios", roles: ["ADMIN"], disponible: true },
   {
     label: "Configuración",
     to: "/configuracion",
@@ -52,6 +52,24 @@ export const NAV: NavItem[] = [
     label: "Direcciones",
     to: "/direcciones",
     roles: ["CLIENT"],
+    disponible: true,
+  },
+  {
+    label: "Ingredientes",
+    to: "/ingredientes",
+    roles: ["ADMIN", "STOCK"],
+    disponible: true,
+  },
+  {
+    label: "Categorías",
+    to: "/categorias",
+    roles: ["ADMIN"],
+    disponible: true,
+  },
+  {
+    label: "Productos",
+    to: "/productos",
+    roles: ["ADMIN", "STOCK"],
     disponible: true,
   },
 ];

@@ -12,6 +12,7 @@ interface EntityFormModalProps {
   onClose: () => void;
   onSubmit: () => void;
   children: ReactNode;
+  wide?: boolean;
 }
 
 export function EntityFormModal({
@@ -23,6 +24,7 @@ export function EntityFormModal({
   onClose,
   onSubmit,
   children,
+  wide,
 }: EntityFormModalProps) {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -31,6 +33,7 @@ export function EntityFormModal({
 
   return (
     <Modal
+      wide={wide}
       open={open}
       onClose={onClose}
       title={mode === "alta" ? `Nuevo ${entityName}` : `Editar ${entityName}`}
@@ -45,7 +48,7 @@ export function EntityFormModal({
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <button
             type="button"
             onClick={onClose}

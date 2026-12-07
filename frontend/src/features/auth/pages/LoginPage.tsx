@@ -28,7 +28,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface-muted p-4">
+    <main className="flex min-h-dvh items-center justify-center bg-surface-muted p-4">
       <form
         onSubmit={onSubmit}
         className="w-full max-w-sm space-y-4 rounded-xl border border-surface-border bg-surface p-6 shadow-sm"

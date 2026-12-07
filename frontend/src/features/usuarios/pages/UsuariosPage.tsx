@@ -24,7 +24,7 @@ const ROLES = [
 ];
 
 const BOTON =
-  "rounded-md px-2 py-1 text-xs font-medium hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
+  "rounded-md px-3 py-2 text-sm font-medium hover:bg-surface-muted md:px-2 md:py-1 md:text-xs focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
 
 export default function UsuariosPage() {
   const [page, setPage] = useState(1);
@@ -174,7 +174,7 @@ export default function UsuariosPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold text-navy-900">Usuarios</h1>
 
       <FilterBar

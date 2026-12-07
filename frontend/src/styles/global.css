@@ -32,3 +32,11 @@
     font-family: var(--font-sans);
   }
 }
+/* Celular: con menos de 16px, iPhone hace zoom solo al tocar un campo. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

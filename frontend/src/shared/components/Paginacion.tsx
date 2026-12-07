@@ -6,19 +6,19 @@ interface PaginacionProps {
 }
 
 const BOTON =
-  "h-8 rounded-lg border border-surface-border bg-surface px-3 text-sm text-navy-900 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60";
+  "h-10 rounded-lg sm:h-8 border border-surface-border bg-surface px-3 text-sm text-navy-900 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Paginacion({ page, pages, total, onChange }: PaginacionProps) {
   if (pages <= 1) return null;
   return (
     <nav
       aria-label="Paginación"
-      className="flex items-center justify-between gap-4 border-t border-surface-border px-4 py-3 text-sm"
+      className="flex flex-col gap-3 border-t border-surface-border px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="text-navy-500">
         Página {page} de {pages} · {total} registros
       </p>
-      <div className="flex gap-2">
+      <div className="flex gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
         <button
           type="button"
           className={BOTON}

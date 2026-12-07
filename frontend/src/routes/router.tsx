@@ -1,35 +1,48 @@
-import { Navigate, createBrowserRouter } from "react-router";
+import { createBrowserRouter } from "react-router";
 
 import LoginPage from "@/features/auth/pages/LoginPage";
-import PanelPage from "@/pages/PanelPage";
-import { useAuthStore } from "@/store/authStore";
 import RegisterPage from "@/features/auth/pages/RegisterPage";
-import { ErrorPage, SuccessPage } from "@/pages/ResultPage";
-import UsuariosPage from "@/features/usuarios/pages/UsuariosPage";
+import CatalogoPage from "@/features/catalogo/pages/CatalogoPage";
+import CategoriasPage from "@/features/categorias/pages/CategoriasPage";
 import DireccionesPage from "@/features/direcciones/pages/DireccionesPage";
-/** Ruta protegida: sin sesión, redirige al login. */
-// eslint-disable-next-line react-refresh/only-export-components
-function Protegida({ children }: { children: React.ReactNode }) {
-  const status = useAuthStore((s) => s.status);
-  if (status === "checking")
-    return <p className="p-8 text-navy-500">Cargando…</p>;
-  if (status === "anonymous") return <Navigate to="/login" replace />;
-  return children;
-}
+import IngredientesPage from "@/features/ingredientes/pages/IngredientesPage";
+import ProductosPage from "@/features/productos/pages/ProductosPage";
+import UsuariosPage from "@/features/usuarios/pages/UsuariosPage";
+import PanelPage from "@/pages/PanelPage";
+import { ErrorPage, SuccessPage } from "@/pages/ResultPage";
+import { RutaConRol, RutaProtegida } from "@/routes/guards";
 
 export const router = createBrowserRouter([
+  // Públicas: se pueden ver sin iniciar sesión.
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
-  { path: "success", element: <SuccessPage /> },
-  { path: "error", element: <ErrorPage /> },
-  { path: "usuarios", element: <UsuariosPage /> },
-  { path: "direcciones", element: <DireccionesPage /> },
+  { path: "/catalogo", element: <CatalogoPage /> },
+
+  // Protegidas: exigen sesión y se muestran dentro del marco con menú lateral.
   {
-    path: "/",
-    element: (
-      <Protegida>
-        <PanelPage />
-      </Protegida>
-    ),
+    element: <RutaProtegida />,
+    children: [
+      { index: true, element: <PanelPage /> },
+      { path: "success", element: <SuccessPage /> },
+      { path: "error", element: <ErrorPage /> },
+      {
+        element: <RutaConRol roles={["ADMIN"]} />,
+        children: [
+          { path: "usuarios", element: <UsuariosPage /> },
+          { path: "categorias", element: <CategoriasPage /> },
+        ],
+      },
+      {
+        element: <RutaConRol roles={["ADMIN", "STOCK"]} />,
+        children: [
+          { path: "ingredientes", element: <IngredientesPage /> },
+          { path: "productos", element: <ProductosPage /> },
+        ],
+      },
+      {
+        element: <RutaConRol roles={["CLIENT"]} />,
+        children: [{ path: "direcciones", element: <DireccionesPage /> }],
+      },
+    ],
   },
 ]);

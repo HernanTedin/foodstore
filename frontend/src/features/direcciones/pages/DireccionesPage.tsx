@@ -15,7 +15,7 @@ import {
 import type { Direccion } from "../types/direcciones";
 
 const BOTON =
-  "rounded-md px-2 py-1 text-xs font-medium hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
+  "rounded-md px-3 py-2 text-sm font-medium hover:bg-surface-muted md:px-2 md:py-1 md:text-xs focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
 
 export default function DireccionesPage() {
   // undefined = modal cerrado, null = crear, Direccion = editar
@@ -74,8 +74,8 @@ export default function DireccionesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-navy-900">Mis direcciones</h1>
         <button
           type="button"

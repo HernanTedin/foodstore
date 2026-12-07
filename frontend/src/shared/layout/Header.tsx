@@ -4,7 +4,7 @@ import { authApi } from "@/features/auth/api/authApi";
 import { ROL_NOMBRE } from "@/shared/layout/navigation";
 import { useAuthStore } from "@/store/authStore";
 
-export function Header() {
+export function Header({ onAbrirMenu }: { onAbrirMenu: () => void }) {
   const navigate = useNavigate();
   const usuario = useAuthStore((s) => s.usuario);
   const clearSession = useAuthStore((s) => s.clearSession);
@@ -20,12 +20,23 @@ export function Header() {
   }
 
   return (
-    <header className="flex items-center justify-between border-b border-surface-border bg-surface px-6 py-3">
-      <p className="font-semibold text-navy-900 md:hidden">
-        Food <span className="text-accent-600">Store</span>
-      </p>
-      <div className="ml-auto flex items-center gap-4">
-        <div className="text-right">
+    <header className="flex items-center justify-between gap-3 border-b border-surface-border bg-surface px-4 py-3 sm:px-6">
+      {/* Botón del menú: sólo se ve en el celular. */}
+      <div className="flex items-center gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={onAbrirMenu}
+          aria-label="Abrir menú"
+          className="grid h-9 w-9 place-items-center rounded-lg border border-surface-border text-xl leading-none text-navy-700 hover:bg-surface-muted"
+        >
+          ☰
+        </button>
+        <p className="font-semibold text-navy-900">
+          Food <span className="text-accent-600">Store</span>
+        </p>
+      </div>
+      <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        <div className="hidden text-right sm:block">
           <p className="text-sm font-medium text-navy-900">
             {usuario.nombre} {usuario.apellido}
           </p>

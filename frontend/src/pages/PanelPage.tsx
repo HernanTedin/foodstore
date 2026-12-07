@@ -1,4 +1,3 @@
-import { AppLayout } from "@/shared/layout/AppLayout";
 // import { ROL_NOMBRE } from "@/shared/layout/navigation";
 import { useAuthStore } from "@/store/authStore";
 
@@ -16,7 +15,7 @@ export default function PanelPage() {
   const usuario = useAuthStore((s) => s.usuario);
 
   return (
-    <AppLayout>
+    <>
       <h1 className="text-2xl font-bold text-navy-900">
         Hola, {usuario?.nombre} 👋
       </h1>
@@ -28,7 +27,7 @@ export default function PanelPage() {
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-navy-500">Email</dt>
-              <dd className="text-navy-900">{usuario?.email}</dd>
+              <dd className="break-all text-right text-navy-900">{usuario?.email}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-navy-500">Teléfono</dt>
@@ -37,6 +36,6 @@ export default function PanelPage() {
           </dl>
         </section>
       </div>
-    </AppLayout>
+    </>
   );
 }

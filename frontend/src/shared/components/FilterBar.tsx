@@ -52,7 +52,7 @@ export function FilterBar({
       <div
         role="group"
         aria-label="Estado"
-        className="inline-flex rounded-lg border border-surface-border bg-surface p-0.5"
+        className="flex rounded-lg border border-surface-border bg-surface p-0.5 sm:inline-flex"
       >
         {ESTADOS.map((op) => (
           <button
@@ -60,7 +60,7 @@ export function FilterBar({
             type="button"
             aria-pressed={estado === op.value}
             onClick={() => onEstadoChange(op.value)}
-            className="rounded-md px-3 py-1.5 text-sm text-navy-700 focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none aria-pressed:bg-navy-900 aria-pressed:text-white"
+            className="flex-1 rounded-md px-3 py-2 text-sm text-navy-700 sm:flex-none sm:py-1.5 focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none aria-pressed:bg-navy-900 aria-pressed:text-white"
           >
             {op.label}
           </button>

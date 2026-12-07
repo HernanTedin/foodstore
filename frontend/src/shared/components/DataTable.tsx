@@ -40,7 +40,52 @@ export function DataTable<T>({
 
   return (
     <div className="overflow-hidden rounded-xl border border-surface-border bg-surface">
-      <div className="overflow-x-auto">
+      {/* Celular: cada fila es una tarjeta. */}
+      <ul className="divide-y divide-surface-border md:hidden">
+        {loading &&
+          Array.from({ length: 3 }, (_, i) => (
+            <li key={i} className="p-4">
+              <div className="h-4 w-2/3 animate-pulse rounded bg-surface-muted" />
+              <div className="mt-2 h-4 w-1/3 animate-pulse rounded bg-surface-muted" />
+            </li>
+          ))}
+        {!loading &&
+          rows?.map((row) => (
+            <li
+              key={getRowId(row)}
+              className={cn(
+                "flex flex-col gap-2 p-4",
+                isInactive?.(row) && "opacity-60",
+              )}
+            >
+              {columns.map((col) =>
+                col.header === "" ? (
+                  <div key={col.key}>{col.render(row)}</div>
+                ) : col.header === "Acciones" ? (
+                  <div
+                    key={col.key}
+                    className="mt-1 border-t border-surface-border pt-2"
+                  >
+                    {col.render(row)}
+                  </div>
+                ) : (
+                  <div
+                    key={col.key}
+                    className="flex items-start justify-between gap-4 text-sm"
+                  >
+                    <span className="shrink-0 text-xs font-semibold tracking-wide text-navy-500 uppercase">
+                      {col.header}
+                    </span>
+                    <div className="min-w-0 text-right">{col.render(row)}</div>
+                  </div>
+                ),
+              )}
+            </li>
+          ))}
+      </ul>
+
+      {/* Pantalla grande: tabla. */}
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="bg-surface-muted text-xs font-semibold tracking-wide text-navy-500 uppercase">
             <tr>
