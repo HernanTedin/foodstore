@@ -23,6 +23,7 @@ export const NAV: NavItem[] = [
     disponible: true,
   },
   { label: "Catálogo", to: "/catalogo", roles: ["CLIENT"], disponible: true },
+  { label: "Carrito", to: "/carrito", roles: ["CLIENT"], disponible: true },
   {
     label: "Mis pedidos",
     to: "/mis-pedidos",

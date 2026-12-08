@@ -17,6 +17,7 @@
   --color-accent-100: #ffedd5;
   --color-accent-600: #ea580c;
   --color-accent-700: #c2410c;
+  --color-accent-800: #9a3412;
 
   --color-surface: #ffffff;
   --color-surface-muted: #f8fafc;
@@ -30,6 +31,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    /* Radios y checkboxes nativos con el naranja de la marca, no el azul del navegador. */
+    accent-color: var(--color-accent-700);
   }
 }
 /* Celular: con menos de 16px, iPhone hace zoom solo al tocar un campo. */

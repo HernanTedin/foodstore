@@ -133,6 +133,13 @@ export default function DireccionesPage() {
                   .filter(Boolean)
                   .join(" · ")}
               </p>
+              <p
+                className={`text-xs ${d.lat === null ? "text-danger-600" : "text-success-600"}`}
+              >
+                {d.lat === null
+                  ? "Sin ubicación: no se puede usar para envíos"
+                  : "✓ Con ubicación"}
+              </p>
             </div>
             <div className="flex flex-wrap gap-1">
               <button

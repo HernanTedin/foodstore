@@ -11,6 +11,12 @@ export interface ResultState {
   message?: string;
   to?: string;
   cta?: string;
+  /** Marco en el que se muestra: "checkout" para la compra; por defecto, el panel. */
+  marco?: "checkout";
+  /** Estado en el que quedó lo creado (por ejemplo "Pendiente de pago"). */
+  estado?: string;
+  /** Qué tiene que pasar ahora, en orden. Se muestra como lista numerada. */
+  pasos?: string[];
 }
 
 const DEFAULTS = {
@@ -43,12 +49,27 @@ export function ResultPage({ kind }: { kind: "success" | "error" }) {
         <h1 className="text-xl font-bold text-navy-900">
           {state.title ?? DEFAULTS[kind].title}
         </h1>
+        {state.estado && (
+          <span className="rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold text-accent-800">
+            {state.estado}
+          </span>
+        )}
         <p className="text-sm text-navy-700">
           {state.message ?? DEFAULTS[kind].message}
         </p>
+        {state.pasos && state.pasos.length > 0 && (
+          <div className="w-full border-t border-surface-border pt-4 text-left">
+            <h2 className="text-sm font-semibold text-navy-900">Qué sigue</h2>
+            <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-sm text-navy-700 marker:font-semibold marker:text-navy-900">
+              {state.pasos.map((paso) => (
+                <li key={paso}>{paso}</li>
+              ))}
+            </ol>
+          </div>
+        )}
         <Link
           to={state.to ?? "/"}
-          className="mt-2 inline-flex h-10 items-center rounded-lg bg-accent-600 px-5 text-sm font-semibold text-white hover:bg-accent-700"
+          className="mt-2 inline-flex h-10 items-center rounded-lg bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-800"
         >
           {state.cta ?? "Volver"}
         </Link>

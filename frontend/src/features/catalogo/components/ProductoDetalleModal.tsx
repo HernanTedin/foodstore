@@ -1,7 +1,10 @@
+import { useState } from "react";
+
 import { useProductoDetalle } from "@/features/productos/hooks/useProductos";
 import { formatearPrecio } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
 import { Modal } from "@/shared/ui/Modal";
+import { CANTIDAD_MAXIMA, useCartStore } from "@/store/cartStore";
 
 interface Props {
   productoId: number;
@@ -11,6 +14,10 @@ interface Props {
 /** Ventana con el detalle del producto: foto, descripción, ingredientes y alérgenos. */
 export function ProductoDetalleModal({ productoId, onClose }: Props) {
   const { data: p, isError } = useProductoDetalle(productoId);
+  const agregar = useCartStore((s) => s.agregar);
+  // Ingredientes que el cliente pide sacar (ids) y cuántas unidades quiere.
+  const [excluidos, setExcluidos] = useState<number[]>([]);
+  const [cantidad, setCantidad] = useState(1);
 
   if (!p) {
     return (
@@ -20,8 +27,79 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
     );
   }
 
+  const removibles = p.receta.filter((r) => r.es_removible);
+  const subtotal = Number(p.precio_base) * cantidad;
+
+  function alternarExclusion(id: number) {
+    setExcluidos((actuales) =>
+      actuales.includes(id) ? actuales.filter((x) => x !== id) : [...actuales, id],
+    );
+  }
+
+  function agregarAlCarrito() {
+    if (!p) return;
+    agregar(
+      {
+        productoId: p.id,
+        nombre: p.nombre,
+        imagenUrl: p.imagen_url,
+        precio: Number(p.precio_base),
+        exclusiones: removibles
+          .filter((r) => excluidos.includes(r.ingrediente_id))
+          .map((r) => ({ id: r.ingrediente_id, nombre: r.nombre })),
+      },
+      cantidad,
+    );
+    onClose();
+  }
+
   return (
-    <Modal open wide title={p.nombre} onClose={onClose}>
+    <Modal
+      open
+      wide
+      title={p.nombre}
+      onClose={onClose}
+      footer={
+        p.disponible ? (
+          <>
+            <div className="flex items-center justify-center gap-2 sm:mr-auto">
+              <button
+                type="button"
+                aria-label="Una unidad menos"
+                disabled={cantidad <= 1}
+                onClick={() => setCantidad((c) => c - 1)}
+                className="grid !h-10 !w-10 place-items-center rounded-lg border border-surface-border text-lg hover:bg-surface-muted disabled:opacity-40"
+              >
+                −
+              </button>
+              <span aria-live="polite" className="min-w-8 text-center font-semibold">
+                {cantidad}
+              </span>
+              <button
+                type="button"
+                aria-label="Una unidad más"
+                disabled={cantidad >= CANTIDAD_MAXIMA}
+                onClick={() => setCantidad((c) => c + 1)}
+                className="grid !h-10 !w-10 place-items-center rounded-lg border border-surface-border text-lg hover:bg-surface-muted disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={agregarAlCarrito}
+              className="h-11 rounded-lg bg-accent-600 px-5 text-sm font-semibold text-white hover:bg-accent-700"
+            >
+              Agregar · {formatearPrecio(subtotal)}
+            </button>
+          </>
+        ) : (
+          <p className="text-sm text-navy-500">
+            Este producto no está disponible por ahora.
+          </p>
+        )
+      }
+    >
       <div className="flex flex-col gap-4 sm:flex-row">
         {p.imagen_url ? (
           <img
@@ -73,6 +151,30 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
                 ))}
               </ul>
             </section>
+          )}
+
+          {removibles.length > 0 && p.disponible && (
+            <fieldset>
+              <legend className="font-semibold text-navy-900">
+                Personalizá tu pedido
+              </legend>
+              <div className="mt-1 flex flex-col">
+                {removibles.map((r) => (
+                  <label
+                    key={r.ingrediente_id}
+                    className="flex min-h-10 items-center gap-2 text-navy-700"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={excluidos.includes(r.ingrediente_id)}
+                      onChange={() => alternarExclusion(r.ingrediente_id)}
+                      className="size-4"
+                    />
+                    Sin {r.nombre.toLowerCase()}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           )}
 
           {p.alergenos.length > 0 && (

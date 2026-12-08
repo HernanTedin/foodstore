@@ -9,7 +9,10 @@ from app.core.errors import NotFoundError, register_exception_handlers
 from app.core.storage import MEDIA_DIR
 from app.modules.auth.router import router as auth_router
 from app.modules.categorias.router import router as categorias_router
+from app.modules.config.router import router as config_router
 from app.modules.direcciones.router import router as direcciones_router
+from app.modules.pagos.router import router as pagos_router
+from app.modules.pedidos.router import router as pedidos_router
 from app.modules.productos.ingredientes_router import router as ingredientes_router
 from app.modules.productos.router import router as productos_router
 from app.modules.usuarios.router import router as usuarios_router
@@ -32,6 +35,9 @@ api.include_router(direcciones_router)
 api.include_router(categorias_router)
 api.include_router(ingredientes_router)
 api.include_router(productos_router)
+api.include_router(config_router)
+api.include_router(pedidos_router)
+api.include_router(pagos_router)
 
 
 @api.get("/health", tags=["sistema"])

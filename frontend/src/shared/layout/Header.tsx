@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { authApi } from "@/features/auth/api/authApi";
 import { ROL_NOMBRE } from "@/shared/layout/navigation";
 import { useAuthStore } from "@/store/authStore";
+import { useCartStore } from "@/store/cartStore";
 
 export function Header({ onAbrirMenu }: { onAbrirMenu: () => void }) {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export function Header({ onAbrirMenu }: { onAbrirMenu: () => void }) {
   async function salir() {
     await authApi.logout();
     clearSession();
+    useCartStore.getState().vaciar();
     navigate("/login", { replace: true });
   }
 

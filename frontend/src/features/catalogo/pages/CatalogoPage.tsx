@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
 
+import { TiendaHeader } from "@/features/carrito/components/TiendaHeader";
 import { useArbolCategorias } from "@/features/categorias/hooks/useCategorias";
 import type { CategoriaNodo } from "@/features/categorias/types/categorias";
 import { useProductos } from "@/features/productos/hooks/useProductos";
@@ -8,7 +8,6 @@ import { EstadoVacio } from "@/shared/components/EstadoVacio";
 import { Paginacion } from "@/shared/components/Paginacion";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
-import { useAuthStore } from "@/store/authStore";
 
 import { ProductoCard } from "../components/ProductoCard";
 import { ProductoDetalleModal } from "../components/ProductoDetalleModal";
@@ -23,7 +22,6 @@ function aplanarNombres(nodos: CategoriaNodo[]): { id: number; nombre: string }[
 
 /** Catálogo público: cualquier persona lo puede ver sin iniciar sesión. */
 export default function CatalogoPage() {
-  const status = useAuthStore((s) => s.status);
   const [texto, setTexto] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
   const [page, setPage] = useState(1);
@@ -50,25 +48,7 @@ export default function CatalogoPage() {
 
   return (
     <div className="min-h-dvh bg-surface-muted">
-      <header className="bg-navy-900">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <p className="text-xl font-bold text-white">
-            Food <span className="text-accent-600">Store</span>
-          </p>
-          {status === "authenticated" ? (
-            <Link to="/" className="text-sm font-medium text-white hover:underline">
-              Ir a mi panel
-            </Link>
-          ) : (
-            <Link
-              to="/login"
-              className="rounded-lg bg-accent-600 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-700"
-            >
-              Ingresar
-            </Link>
-          )}
-        </div>
-      </header>
+      <TiendaHeader />
 
       <main className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:gap-5 sm:p-6">
         <h1 className="text-2xl font-bold text-navy-900">Nuestro menú</h1>

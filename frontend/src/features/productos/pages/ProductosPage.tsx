@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { aplanar } from "@/features/categorias/components/CategoriaFormModal";
+import { aplanar } from "@/features/categorias/lib/aplanar";
 import { useArbolCategorias } from "@/features/categorias/hooks/useCategorias";
 import { DataTable, type Column } from "@/shared/components/DataTable";
 import { FilterBar, type EstadoFiltro } from "@/shared/components/FilterBar";

@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 
-import { aplanar } from "@/features/categorias/components/CategoriaFormModal";
+import { aplanar } from "@/features/categorias/lib/aplanar";
 import { useArbolCategorias } from "@/features/categorias/hooks/useCategorias";
 import { useIngredientes } from "@/features/ingredientes/hooks/useIngredientes";
 import { EntityFormModal } from "@/shared/components/EntityFormModal";

@@ -48,21 +48,22 @@ FORMAS_PAGO = [
 ADMIN_EMAIL = "admin@foodstore.com"
 ADMIN_PASSWORD = "FoodStore2026!"  # cambiar en producción
 
-# Local de ejemplo: centro de Mendoza. Se puede editar desde el panel más adelante.
+# Local de ejemplo: Tunuyán, Mendoza. Todo esto se edita desde la API (/config)
+# o desde el panel, así que la app sirve para cualquier otra ciudad.
 LOCAL = {
-    "nombre": "Food Store Centro",
+    "nombre": "Food Store Tunuyán",
     "zona_horaria": "America/Argentina/Buenos_Aires",
-    "direccion_origen": "Av. San Martín 1000, Mendoza",
-    "lat_origen": -32.8895,
-    "lng_origen": -68.8458,
+    "direccion_origen": "Plaza Departamental, Tunuyán, Mendoza",
+    "lat_origen": -33.5667,
+    "lng_origen": -69.0167,
 }
 
-# Polígono [lat, lng] que rodea el centro (aprox. 3 km por lado).
+# Polígono [lat, lng] que rodea el centro de Tunuyán (aprox. 8 km por 10 km).
 ZONA_CENTRO = [
-    [-32.8700, -68.8700],
-    [-32.8700, -68.8200],
-    [-32.9100, -68.8200],
-    [-32.9100, -68.8700],
+    [-33.5250, -69.0750],
+    [-33.5250, -68.9600],
+    [-33.6100, -68.9600],
+    [-33.6100, -69.0750],
 ]
 
 
@@ -117,9 +118,9 @@ def seed_configuracion(session: Session) -> None:
             ZonaCobertura(
                 nombre="Centro",
                 poligono=ZONA_CENTRO,
-                tarifa_base=Decimal("1500.00"),
-                tarifa_por_km=Decimal("400.00"),
-                pedido_minimo=Decimal("8000.00"),
+                tarifa_base=Decimal("1000.00"),
+                tarifa_por_km=Decimal("300.00"),
+                pedido_minimo=Decimal("5000.00"),
             )
         )
 
