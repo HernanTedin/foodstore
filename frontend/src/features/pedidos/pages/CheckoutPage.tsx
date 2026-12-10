@@ -202,8 +202,8 @@ export default function CheckoutPage() {
                 datosLocal?.direccion ?? null,
                 direccionEnvio,
               ),
-              to: "/catalogo",
-              cta: "Seguir comprando",
+              to: `/mis-pedidos/${pedido.id}`,
+              cta: "Seguir mi pedido",
               marco: "checkout",
             },
           });

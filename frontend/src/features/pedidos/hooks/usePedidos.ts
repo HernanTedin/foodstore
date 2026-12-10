@@ -1,7 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { pedidosApi } from "../api/pedidosApi";
-import type { ItemPedidoInput, PedidoInput } from "../types/pedidos";
+import { esTerminal } from "../lib/estados";
+import type {
+  EstadoPedido,
+  ItemPedidoInput,
+  PedidoInput,
+  PedidosFiltros,
+} from "../types/pedidos";
 
 /** Subtotal, envío y estado del local. Se vuelve a calcular si cambia el carrito o la dirección. */
 export function useCotizacion(
@@ -34,4 +40,51 @@ export function useCrearPedido() {
     // Los listados de pedidos quedan viejos: se vuelven a pedir.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pedidos"] }),
   });
+}
+
+export function usePedidos(filtros: PedidosFiltros) {
+  return useQuery({
+    queryKey: ["pedidos", "listado", filtros],
+    queryFn: () => pedidosApi.listar(filtros),
+    placeholderData: keepPreviousData,
+    // Seguimiento: la lista se actualiza sola cada 30 segundos.
+    refetchInterval: 30_000,
+  });
+}
+
+/** Detalle de un pedido. Mientras no termine, se vuelve a pedir cada 15 segundos. */
+export function usePedidoDetalle(id: number) {
+  return useQuery({
+    queryKey: ["pedidos", "detalle", id],
+    queryFn: () => pedidosApi.detalle(id),
+    refetchInterval: (query) =>
+      query.state.data && esTerminal(query.state.data.estado) ? false : 15_000,
+  });
+}
+
+export function usePedidoAcciones() {
+  const queryClient = useQueryClient();
+  // Refresca la lista y el detalle: las dos claves empiezan con 'pedidos'.
+  const refrescar = () =>
+    queryClient.invalidateQueries({ queryKey: ["pedidos"] });
+
+  const cancelar = useMutation({
+    mutationFn: (v: { id: number; motivo: string }) =>
+      pedidosApi.cancelar(v.id, v.motivo),
+    onSuccess: refrescar,
+  });
+
+  const cambiarEstado = useMutation({
+    mutationFn: (v: { id: number; estado: EstadoPedido }) =>
+      pedidosApi.cambiarEstado(v.id, v.estado),
+    onSuccess: refrescar,
+  });
+
+  const registrarPago = useMutation({
+    mutationFn: (v: { id: number; monto: string; clave: string }) =>
+      pedidosApi.registrarPago(v.id, v.monto, v.clave),
+    onSuccess: refrescar,
+  });
+
+  return { cancelar, cambiarEstado, registrarPago };
 }

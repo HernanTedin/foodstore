@@ -28,13 +28,13 @@ export const NAV: NavItem[] = [
     label: "Mis pedidos",
     to: "/mis-pedidos",
     roles: ["CLIENT"],
-    disponible: false,
+    disponible: true,
   },
   {
     label: "Pedidos",
     to: "/pedidos",
     roles: ["ADMIN", "PEDIDOS"],
-    disponible: false,
+    disponible: true,
   },
   {
     label: "Inventario",
@@ -47,7 +47,7 @@ export const NAV: NavItem[] = [
     label: "Configuración",
     to: "/configuracion",
     roles: ["ADMIN"],
-    disponible: false,
+    disponible: true,
   },
   {
     label: "Direcciones",
