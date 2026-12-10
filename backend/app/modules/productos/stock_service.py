@@ -319,7 +319,8 @@ def registrar_movimiento_ingrediente(
 
 
 # ------------------------------------------------------------------ inventario
-def _inventario(items: list[Any], stock: dict[int, tuple[Decimal, Decimal]], solo_bajo_minimo: bool) -> list[InventarioItem]:
+def filas_inventario(items: list[Any], stock: dict[int, tuple[Decimal, Decimal]], solo_bajo_minimo: bool) -> list[InventarioItem]:
+    """Arma las filas del inventario con el stock ya calculado (también lo usan las métricas)."""
     filas = []
     for x in items:
         real, disp = stock.get(x.id or 0, (CERO, CERO))
@@ -341,14 +342,14 @@ def inventario_productos(uow: ProductosUnitOfWork, search: str | None, solo_bajo
     with uow:
         productos = list(uow.productos.list(uow.productos.filtros(search, None, None, False), order_by=[Producto.nombre]))
         stock = uow.movimientos.stock_de_muchos([p.id or 0 for p in productos])
-        return _inventario(productos, stock, solo_bajo_minimo)
+        return filas_inventario(productos, stock, solo_bajo_minimo)
 
 
 def inventario_ingredientes(uow: ProductosUnitOfWork, search: str | None, solo_bajo_minimo: bool) -> list[InventarioItem]:
     with uow:
         ingredientes = list(uow.ingredientes.list(uow.ingredientes.filtros(search, None), order_by=[Ingrediente.nombre]))
         stock = uow.movimientos_ing.stock_de_muchos([i.id or 0 for i in ingredientes])
-        return _inventario(ingredientes, stock, solo_bajo_minimo)
+        return filas_inventario(ingredientes, stock, solo_bajo_minimo)
 
 
 # --------------------------------------------- receta de un elaborado (RN-11)

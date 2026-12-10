@@ -37,7 +37,7 @@ def _cliente(uow: PedidosUnitOfWork, usuario_id: int) -> ClienteResumen:
     u = uow.session.get(Usuario, usuario_id)
     if u is None:  # no debería pasar: la FK lo impide
         raise NotFoundError("Usuario no encontrado")
-    return ClienteResumen(id=u.id or 0, nombre=u.nombre, apellido=u.apellido, email=u.email)
+    return ClienteResumen(id=u.id or 0, nombre=u.nombre, apellido=u.apellido, email=u.email, telefono=u.telefono)
 
 
 def _a_read(uow: PedidosUnitOfWork, p: Pedido) -> PedidoRead:

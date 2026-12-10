@@ -66,6 +66,7 @@ export interface ClienteResumen {
   nombre: string;
   apellido: string;
   email: string;
+  telefono: string | null;
 }
 
 /** Una fila de la lista de pedidos. */

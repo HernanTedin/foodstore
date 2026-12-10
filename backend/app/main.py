@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.core.database import engine
 from app.core.errors import NotFoundError, register_exception_handlers
 from app.core.storage import MEDIA_DIR
+from app.modules.admin.router import router as metricas_router
 from app.modules.auth.router import router as auth_router
 from app.modules.categorias.router import router as categorias_router
 from app.modules.config.router import router as config_router
@@ -45,6 +46,7 @@ api.include_router(stock_productos_router)
 api.include_router(stock_ingredientes_router)
 api.include_router(inventario_router)
 api.include_router(produccion_router)
+api.include_router(metricas_router)
 api.include_router(config_router)
 api.include_router(pedidos_router)
 api.include_router(pagos_router)

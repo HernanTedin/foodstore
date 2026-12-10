@@ -65,6 +65,8 @@ class ClienteResumen(BaseModel):
     nombre: str
     apellido: str
     email: str
+    # Para que el local pueda comunicarse (por ejemplo, para pasar los datos de transferencia).
+    telefono: str | None = None
 
 
 class PedidoResumen(BaseModel):

@@ -74,3 +74,19 @@ export function formatearFecha(iso: string): string {
     minute: "2-digit",
   });
 }
+
+/**
+ * Arma el número para WhatsApp (wa.me) a partir de un teléfono argentino escrito
+ * de cualquier forma: "261 555-1234", "0261 15 555 1234", "+54 9 261 5551234".
+ * Devuelve null si no tiene suficientes dígitos.
+ */
+export function numeroWhatsApp(telefono: string | null): string | null {
+  if (!telefono) return null;
+  let d = telefono.replace(/\D/g, "");
+  if (d.startsWith("549")) return d.length >= 12 ? d : null;
+  if (d.startsWith("54")) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  // Con el "15" del celular sobran 2 dígitos: en el formato internacional no va.
+  if (d.length === 12) d = d.replace(/^(\d{2,4})15(\d{6,8})$/, "$1$2");
+  return d.length === 10 ? `549${d}` : null;
+}

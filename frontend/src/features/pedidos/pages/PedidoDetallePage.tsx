@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { formatearPrecio } from "@/shared/lib/format";
 import { mensajeError } from "@/shared/lib/mensajeError";
+import { useEstadoLocal } from "@/features/configuracion/hooks/useLocal";
 import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
 
@@ -16,6 +17,7 @@ import {
   etiquetaEstado,
   formatearFecha,
   NOMBRE_FORMA_PAGO,
+  numeroWhatsApp,
   siguienteEstado,
 } from "../lib/estados";
 
@@ -36,6 +38,7 @@ export default function PedidoDetallePage() {
   const { data: p, isLoading, isError } = usePedidoDetalle(id);
   const { cancelar, cambiarEstado, registrarPago } = usePedidoAcciones();
   const [cancelando, setCancelando] = useState(false);
+  const { data: local } = useEstadoLocal();
 
   function resultado(ok: boolean, title: string, message: string) {
     navigate(ok ? "/success" : "/error", {
@@ -278,6 +281,34 @@ export default function PedidoDetallePage() {
               >
                 {p.cliente.email}
               </a>
+              {p.cliente.telefono ? (
+                <>
+                  <a href={`tel:${p.cliente.telefono.replace(/[^\d+]/g, "")}`} className="text-sm text-accent-700 hover:underline">
+                    {p.cliente.telefono}
+                  </a>
+                  {(() => {
+                    const numero = numeroWhatsApp(p.cliente.telefono);
+                    if (!numero) return null;
+                    // Mensaje armado: el local solo tiene que agregar el alias o CBU si es transferencia.
+                    const texto =
+                      `Hola ${p.cliente.nombre}, te escribimos de ${local?.nombre ?? "Food Store"} por tu pedido #${p.id} ` +
+                      `(total ${formatearPrecio(p.total)}).` +
+                      (p.forma_pago_codigo === "TRANSFERENCIA" && !p.pago ? " Te pasamos los datos para la transferencia: " : "");
+                    return (
+                      <a
+                        href={`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-10 items-center justify-center rounded-lg bg-success-600 px-4 text-sm font-semibold text-white hover:opacity-90"
+                      >
+                        Escribir por WhatsApp
+                      </a>
+                    );
+                  })()}
+                </>
+              ) : (
+                <p className="text-sm text-navy-500">No cargó teléfono.</p>
+              )}
             </section>
           )}
         </aside>
