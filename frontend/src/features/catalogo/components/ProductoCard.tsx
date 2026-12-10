@@ -9,6 +9,7 @@ interface Props {
 
 /** Tarjeta de un producto en el catálogo. Al tocarla se abre su detalle. */
 export function ProductoCard({ producto, onVer }: Props) {
+  const sinStock = producto.disponible && Number(producto.stock_disponible) <= 0;
   const principal =
     producto.categorias.find((c) => c.es_principal) ?? producto.categorias[0];
 
@@ -23,7 +24,7 @@ export function ProductoCard({ producto, onVer }: Props) {
           src={producto.imagen_url}
           alt=""
           className={`aspect-[4/3] w-full object-cover ${
-            producto.disponible ? "" : "opacity-50"
+            producto.disponible && !sinStock ? "" : "opacity-50"
           }`}
         />
       ) : (
@@ -46,6 +47,7 @@ export function ProductoCard({ producto, onVer }: Props) {
             {formatearPrecio(producto.precio_base)}
           </span>
           {!producto.disponible && <Badge tone="danger">No disponible</Badge>}
+          {sinStock && <Badge tone="danger">Sin stock</Badge>}
         </div>
       </div>
     </button>

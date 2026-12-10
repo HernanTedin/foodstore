@@ -48,12 +48,24 @@ export default function CarritoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firma]);
 
+  // Unidades pedidas por producto (puede haber varias líneas con distintas exclusiones).
+  const pedidasPorProducto = new Map<number, number>();
+  for (const l of lineas) {
+    pedidasPorProducto.set(l.productoId, (pedidasPorProducto.get(l.productoId) ?? 0) + l.cantidad);
+  }
+
   /** Motivo por el que una línea no se puede pedir (o null si está bien). */
-  const problemas = lineas.map((_, i) => {
+  const problemas = lineas.map((l, i) => {
     const c = consultas[i];
     if (!c || c.isLoading) return null;
-    if (c.isError) return "Este producto ya no está en el menú.";
-    if (c.data && !c.data.disponible) return "Este producto no está disponible ahora.";
+    if (c.isError) return "Este producto ya no está en el menú. Quitalo para continuar.";
+    if (c.data && !c.data.disponible) return "Este producto no está disponible ahora. Quitalo para continuar.";
+    if (c.data) {
+      const stock = Math.floor(Number(c.data.stock_disponible));
+      if (stock <= 0) return "Se quedó sin stock. Quitalo para continuar.";
+      if ((pedidasPorProducto.get(l.productoId) ?? 0) > stock)
+        return `Solo quedan ${stock} disponibles: bajá la cantidad.`;
+    }
     return null;
   });
   const hayProblemas = problemas.some(Boolean);
@@ -139,7 +151,7 @@ export default function CarritoPage() {
                         role="alert"
                         className="rounded-lg bg-danger-50 px-3 py-2 text-sm text-red-800"
                       >
-                        {problema} Quitalo para poder continuar.
+                        {problema}
                       </p>
                     )}
 

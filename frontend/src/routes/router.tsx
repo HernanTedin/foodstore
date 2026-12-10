@@ -7,6 +7,9 @@ import CatalogoPage from "@/features/catalogo/pages/CatalogoPage";
 import CategoriasPage from "@/features/categorias/pages/CategoriasPage";
 import ConfiguracionPage from "@/features/configuracion/pages/ConfiguracionPage";
 import DireccionesPage from "@/features/direcciones/pages/DireccionesPage";
+import InventarioPage from "@/features/inventario/pages/InventarioPage";
+import ItemInventarioPage from "@/features/inventario/pages/ItemInventarioPage";
+import ProduccionPage from "@/features/produccion/pages/ProduccionPage";
 import IngredientesPage from "@/features/ingredientes/pages/IngredientesPage";
 import CheckoutPage from "@/features/pedidos/pages/CheckoutPage";
 import GestionPedidosPage from "@/features/pedidos/pages/GestionPedidosPage";
@@ -71,6 +74,9 @@ export const router = createBrowserRouter([
             children: [
               { path: "ingredientes", element: <IngredientesPage /> },
               { path: "productos", element: <ProductosPage /> },
+              { path: "inventario", element: <InventarioPage /> },
+              { path: "inventario/:tipo/:id", element: <ItemInventarioPage /> },
+              { path: "produccion", element: <ProduccionPage /> },
             ],
           },
           {

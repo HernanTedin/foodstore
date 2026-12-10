@@ -14,6 +14,8 @@ export interface ProductoAdmin {
   disponible: boolean;
   stock_minimo: number;
   categorias: CategoriaResumen[];
+  /** Derivado del libro de movimientos. Decimal: llega como texto. */
+  stock_disponible: string;
   created_at: string;
   deleted_at: string | null;
 }

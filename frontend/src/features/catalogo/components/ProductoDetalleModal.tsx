@@ -28,6 +28,10 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
   }
 
   const removibles = p.receta.filter((r) => r.es_removible);
+  // No se puede pedir más de lo que hay (la validación definitiva la hace el backend).
+  const stock = Math.floor(Number(p.stock_disponible));
+  const maximo = Math.min(CANTIDAD_MAXIMA, stock);
+  const sePuedePedir = p.disponible && stock > 0;
   const subtotal = Number(p.precio_base) * cantidad;
 
   function alternarExclusion(id: number) {
@@ -60,7 +64,7 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
       title={p.nombre}
       onClose={onClose}
       footer={
-        p.disponible ? (
+        sePuedePedir ? (
           <>
             <div className="flex items-center justify-center gap-2 sm:mr-auto">
               <button
@@ -78,7 +82,7 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
               <button
                 type="button"
                 aria-label="Una unidad más"
-                disabled={cantidad >= CANTIDAD_MAXIMA}
+                disabled={cantidad >= maximo}
                 onClick={() => setCantidad((c) => c + 1)}
                 className="grid !h-10 !w-10 place-items-center rounded-lg border border-surface-border text-lg hover:bg-surface-muted disabled:opacity-40"
               >
@@ -95,7 +99,7 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
           </>
         ) : (
           <p className="text-sm text-navy-500">
-            Este producto no está disponible por ahora.
+            {p.disponible ? "Sin stock por ahora. Volvé a mirar más tarde." : "Este producto no está disponible por ahora."}
           </p>
         )
       }
@@ -153,7 +157,13 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
             </section>
           )}
 
-          {removibles.length > 0 && p.disponible && (
+          {sePuedePedir && stock <= 5 && (
+            <p className="text-sm font-medium text-danger-600">
+              {stock === 1 ? "¡Queda 1!" : `¡Quedan ${stock}!`}
+            </p>
+          )}
+
+          {removibles.length > 0 && sePuedePedir && (
             <fieldset>
               <legend className="font-semibold text-navy-900">
                 Personalizá tu pedido

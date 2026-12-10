@@ -40,7 +40,13 @@ export const NAV: NavItem[] = [
     label: "Inventario",
     to: "/inventario",
     roles: ["ADMIN", "STOCK"],
-    disponible: false,
+    disponible: true,
+  },
+  {
+    label: "Producción",
+    to: "/produccion",
+    roles: ["ADMIN", "STOCK"],
+    disponible: true,
   },
   { label: "Usuarios", to: "/usuarios", roles: ["ADMIN"], disponible: true },
   {
