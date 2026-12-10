@@ -1,6 +1,7 @@
 """Lógica de productos. Lanza excepciones de dominio; no hace commit()."""
 
 from datetime import UTC, datetime
+from decimal import Decimal
 
 from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.core.schemas import PageParams, Paginated
@@ -20,10 +21,11 @@ from app.modules.productos.schemas import (
     RecetaItem,
     RecetaUpdate,
 )
+from app.modules.productos.stock_repository import SIGNO_DISPONIBLE
 from app.modules.productos.uow import ProductosUnitOfWork
 
 
-def _to_read(p: Producto, categorias: list[tuple[int, str, bool]]) -> ProductoRead:
+def _to_read(p: Producto, categorias: list[tuple[int, str, bool]], stock_disponible: Decimal = Decimal("0")) -> ProductoRead:
     return ProductoRead(
         id=p.id or 0,
         nombre=p.nombre,
@@ -33,6 +35,7 @@ def _to_read(p: Producto, categorias: list[tuple[int, str, bool]]) -> ProductoRe
         disponible=p.disponible,
         stock_minimo=p.stock_minimo,
         categorias=[CategoriaResumen(id=i, nombre=n, es_principal=e) for i, n, e in categorias],
+        stock_disponible=stock_disponible,
         created_at=p.created_at,
         deleted_at=p.deleted_at,
     )
@@ -53,7 +56,11 @@ def _receta_items(uow: ProductosUnitOfWork, producto_id: int) -> list[RecetaItem
 
 
 def _detalle(uow: ProductosUnitOfWork, p: Producto) -> ProductoDetalle:
-    base = _to_read(p, uow.productos.categorias_por_producto([p.id or 0]).get(p.id or 0, []))
+    base = _to_read(
+        p,
+        uow.productos.categorias_por_producto([p.id or 0]).get(p.id or 0, []),
+        uow.movimientos.stock(p.id or 0, SIGNO_DISPONIBLE),
+    )
     receta = _receta_items(uow, p.id or 0)
     alergenos = sorted({r.nombre for r in receta if r.es_alergeno})
     return ProductoDetalle(**base.model_dump(), receta=receta, alergenos=alergenos)
@@ -115,7 +122,8 @@ def listar(
         total = uow.productos.count(filtros, incluir)
         productos = uow.productos.list(filtros, params, incluir, order_by=[Producto.nombre])
         cats = uow.productos.categorias_por_producto([p.id or 0 for p in productos])
-        items = [_to_read(p, cats.get(p.id or 0, [])) for p in productos]
+        stock = uow.movimientos.stock_de_muchos([p.id or 0 for p in productos])
+        items = [_to_read(p, cats.get(p.id or 0, []), stock.get(p.id or 0, (Decimal("0"), Decimal("0")))[1]) for p in productos]
         return Paginated.build(items, total, params)
 
 

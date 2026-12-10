@@ -41,6 +41,8 @@ class ProductoRead(BaseModel):
     disponible: bool
     stock_minimo: int
     categorias: list[CategoriaResumen]
+    # Derivado del libro de movimientos (no se guarda).
+    stock_disponible: Decimal = Decimal("0")
     created_at: datetime
     deleted_at: datetime | None
 

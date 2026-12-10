@@ -22,6 +22,7 @@ from app.modules.pedidos.schemas import (
     PedidoResumen,
 )
 from app.modules.pedidos.uow import PedidosUnitOfWork
+from app.modules.productos import stock_service
 from app.modules.usuarios.models import Usuario
 
 ROLES_STAFF = {"ADMIN", "PEDIDOS"}
@@ -127,6 +128,12 @@ def registrar_transicion(
     if not fsm.puede_pasar(desde, hacia):
         raise ConflictError(f"No se puede pasar de {desde} a {hacia}", code="TRANSICION_INVALIDA")
     uow.pedidos.update(pedido, {"estado_codigo": hacia})
+    # Efecto en el stock (sección 9.2), en la misma transacción que el cambio de estado.
+    if hacia == "EN_PREPARACION":
+        stock_service.consumir_pedido(uow, pedido.id or 0)
+    elif hacia == "CANCELADO" and desde in ("PENDIENTE", "CONFIRMADO"):
+        stock_service.liberar_pedido(uow, pedido.id or 0)
+    # Cancelado desde la cocina o en camino: el producto ya se consumió; si se descarta, STOCK carga una MERMA.
     uow.historial.create(
         HistorialEstadoPedido(
             pedido_id=pedido.id or 0,
@@ -227,6 +234,13 @@ def crear(uow: PedidosUnitOfWork, usuario: Usuario, datos: PedidoCreate, clave: 
         for detalle, ingredientes in lineas:
             detalle.pedido_id = pedido.id or 0
             uow.pedidos.crear_detalle(detalle, ingredientes)
+
+        # Reserva de stock por FEFO (sección 9.2). Si falta, 409 y se revierte todo el pedido.
+        por_producto: dict[int, tuple[str, Decimal]] = {}
+        for detalle, _ in lineas:
+            nombre, cant = por_producto.get(detalle.producto_id, (detalle.nombre_snapshot, Decimal("0")))
+            por_producto[detalle.producto_id] = (nombre, cant + detalle.cantidad)
+        stock_service.reservar_pedido(uow, pedido.id or 0, por_producto)
 
         # RN-02: el primer registro del historial no tiene estado anterior.
         uow.historial.create(
