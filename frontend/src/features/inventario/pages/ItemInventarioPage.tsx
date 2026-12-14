@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { useProductoDetalle } from "@/features/productos/hooks/useProductos";
+import { useProductoDetalle } from "@/shared/hooks/useProductos";
 import { Paginacion } from "@/shared/components/Paginacion";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { Badge } from "@/shared/ui/Badge";

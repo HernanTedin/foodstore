@@ -1,24 +1,5 @@
 import { createBrowserRouter } from "react-router";
 
-import LoginPage from "@/features/auth/pages/LoginPage";
-import RegisterPage from "@/features/auth/pages/RegisterPage";
-import CarritoPage from "@/features/carrito/pages/CarritoPage";
-import CatalogoPage from "@/features/catalogo/pages/CatalogoPage";
-import CategoriasPage from "@/features/categorias/pages/CategoriasPage";
-import ConfiguracionPage from "@/features/configuracion/pages/ConfiguracionPage";
-import DireccionesPage from "@/features/direcciones/pages/DireccionesPage";
-import InventarioPage from "@/features/inventario/pages/InventarioPage";
-import ItemInventarioPage from "@/features/inventario/pages/ItemInventarioPage";
-import ProduccionPage from "@/features/produccion/pages/ProduccionPage";
-import IngredientesPage from "@/features/ingredientes/pages/IngredientesPage";
-import CheckoutPage from "@/features/pedidos/pages/CheckoutPage";
-import GestionPedidosPage from "@/features/pedidos/pages/GestionPedidosPage";
-import MisPedidosPage from "@/features/pedidos/pages/MisPedidosPage";
-import PedidoDetallePage from "@/features/pedidos/pages/PedidoDetallePage";
-import ProductosPage from "@/features/productos/pages/ProductosPage";
-import UsuariosPage from "@/features/usuarios/pages/UsuariosPage";
-import PanelPage from "@/pages/PanelPage";
-import { ErrorPage, SuccessPage } from "@/pages/ResultPage";
 import {
   MarcoCheckout,
   MarcoPanel,
@@ -26,13 +7,39 @@ import {
   RutaConRol,
   RutaSesion,
 } from "@/routes/guards";
+import { Pagina } from "@/routes/Pagina";
+import {
+  CarritoPage,
+  CatalogoPage,
+  CategoriasPage,
+  CheckoutPage,
+  ConfiguracionPage,
+  DireccionesPage,
+  ErrorPage,
+  GestionPedidosPage,
+  IngredientesPage,
+  InventarioPage,
+  ItemInventarioPage,
+  LoginPage,
+  MisPedidosPage,
+  NotFoundPage,
+  PanelPage,
+  PedidoDetallePage,
+  PerfilPage,
+  ProduccionPage,
+  ProductosPage,
+  RegisterPage,
+  SuccessPage,
+  UnauthorizedPage,
+  UsuariosPage,
+} from "@/routes/paginas";
 
 export const router = createBrowserRouter([
   // Públicas: se pueden ver sin iniciar sesión.
-  { path: "/login", element: <LoginPage /> },
-  { path: "/register", element: <RegisterPage /> },
-  { path: "/catalogo", element: <CatalogoPage /> },
-  { path: "/carrito", element: <CarritoPage /> },
+  { path: "/login", element: <Pagina componente={LoginPage} /> },
+  { path: "/register", element: <Pagina componente={RegisterPage} /> },
+  { path: "/catalogo", element: <Pagina componente={CatalogoPage} /> },
+  { path: "/carrito", element: <Pagina componente={CarritoPage} /> },
 
   // Protegidas: exigen sesión. Cada rama elige su marco.
   {
@@ -44,7 +51,7 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <RutaConRol roles={["CLIENT"]} />,
-            children: [{ path: "checkout", element: <CheckoutPage /> }],
+            children: [{ path: "checkout", element: <Pagina componente={CheckoutPage} /> }],
           },
         ],
       },
@@ -52,50 +59,55 @@ export const router = createBrowserRouter([
       {
         element: <MarcoResultado />,
         children: [
-          { path: "success", element: <SuccessPage /> },
-          { path: "error", element: <ErrorPage /> },
+          { path: "success", element: <Pagina componente={SuccessPage} /> },
+          { path: "error", element: <Pagina componente={ErrorPage} /> },
         ],
       },
       // Panel: menú lateral y encabezado.
       {
         element: <MarcoPanel />,
         children: [
-          { index: true, element: <PanelPage /> },
+          { index: true, element: <Pagina componente={PanelPage} /> },
+          { path: "unauthorized", element: <Pagina componente={UnauthorizedPage} /> },
+          { path: "perfil", element: <Pagina componente={PerfilPage} /> },
           {
             element: <RutaConRol roles={["ADMIN"]} />,
             children: [
-              { path: "usuarios", element: <UsuariosPage /> },
-              { path: "categorias", element: <CategoriasPage /> },
-              { path: "configuracion", element: <ConfiguracionPage /> },
+              { path: "usuarios", element: <Pagina componente={UsuariosPage} /> },
+              { path: "categorias", element: <Pagina componente={CategoriasPage} /> },
+              { path: "configuracion", element: <Pagina componente={ConfiguracionPage} /> },
             ],
           },
           {
             element: <RutaConRol roles={["ADMIN", "STOCK"]} />,
             children: [
-              { path: "ingredientes", element: <IngredientesPage /> },
-              { path: "productos", element: <ProductosPage /> },
-              { path: "inventario", element: <InventarioPage /> },
-              { path: "inventario/:tipo/:id", element: <ItemInventarioPage /> },
-              { path: "produccion", element: <ProduccionPage /> },
+              { path: "ingredientes", element: <Pagina componente={IngredientesPage} /> },
+              { path: "productos", element: <Pagina componente={ProductosPage} /> },
+              { path: "inventario", element: <Pagina componente={InventarioPage} /> },
+              { path: "inventario/:tipo/:id", element: <Pagina componente={ItemInventarioPage} /> },
+              { path: "produccion", element: <Pagina componente={ProduccionPage} /> },
             ],
           },
           {
             element: <RutaConRol roles={["CLIENT"]} />,
             children: [
-              { path: "direcciones", element: <DireccionesPage /> },
-              { path: "mis-pedidos", element: <MisPedidosPage /> },
-              { path: "mis-pedidos/:id", element: <PedidoDetallePage /> },
+              { path: "direcciones", element: <Pagina componente={DireccionesPage} /> },
+              { path: "mis-pedidos", element: <Pagina componente={MisPedidosPage} /> },
+              { path: "mis-pedidos/:id", element: <Pagina componente={PedidoDetallePage} /> },
             ],
           },
           {
             element: <RutaConRol roles={["ADMIN", "PEDIDOS"]} />,
             children: [
-              { path: "pedidos", element: <GestionPedidosPage /> },
-              { path: "pedidos/:id", element: <PedidoDetallePage /> },
+              { path: "pedidos", element: <Pagina componente={GestionPedidosPage} /> },
+              { path: "pedidos/:id", element: <Pagina componente={PedidoDetallePage} /> },
             ],
           },
         ],
       },
     ],
   },
+
+  // Cualquier otra dirección.
+  { path: "*", element: <Pagina componente={NotFoundPage} /> },
 ]);

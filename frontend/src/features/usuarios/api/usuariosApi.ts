@@ -43,4 +43,9 @@ export const usuariosApi = {
   async darDeBaja(id: number): Promise<void> {
     await api.delete(`/usuarios/${id}`);
   },
+
+  /** Deshace la baja lógica (limpia deleted_at). */
+  async reactivar(id: number): Promise<void> {
+    await api.patch(`/usuarios/${id}/reactivar`);
+  },
 };

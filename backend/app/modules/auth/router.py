@@ -10,7 +10,7 @@ from app.core.schemas import ErrorResponse
 from app.core.security import REFRESH_COOKIE, clear_auth_cookies, set_auth_cookies
 from app.modules.auth import service
 from app.modules.auth.deps import get_auth_uow
-from app.modules.auth.schemas import PasswordChangeRequest, RegisterRequest, UsuarioMe
+from app.modules.auth.schemas import PasswordChangeRequest, PerfilUpdate, RegisterRequest, UsuarioMe
 from app.modules.auth.uow import AuthUnitOfWork
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -73,6 +73,12 @@ def logout(request: Request, response: Response, _: CurrentUser, uow: AuthUoW) -
 @router.get("/me", response_model=UsuarioMe, responses=ERRORES)  # type: ignore
 def me(usuario: CurrentUser) -> UsuarioMe:
     return service.to_usuario_me(usuario)
+
+
+@router.put("/me", response_model=UsuarioMe, responses=ERRORES)  # type: ignore
+def actualizar_perfil(body: PerfilUpdate, usuario: CurrentUser, uow: AuthUoW) -> UsuarioMe:
+    """Cada usuario edita sus propios datos (nombre, apellido y teléfono)."""
+    return service.actualizar_perfil(uow, usuario.id or 0, body)
 
 
 @router.put("/password", status_code=status.HTTP_204_NO_CONTENT, responses=ERRORES)  # type: ignore

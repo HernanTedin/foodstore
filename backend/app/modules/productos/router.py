@@ -124,3 +124,9 @@ def obtener_receta(producto_id: int, usuario: Visitante, uow: ProductosUoW) -> l
 def reemplazar_receta(producto_id: int, body: RecetaUpdate, _: Admin, uow: ProductosUoW) -> list[RecetaItem]:
     """Reemplaza la receta completa del producto."""
     return service.reemplazar_receta(uow, producto_id, body)
+
+
+@router.patch("/{producto_id}/reactivar", response_model=ProductoDetalle, responses=ERRORES)  # type: ignore
+def reactivar(producto_id: int, _: Admin, uow: ProductosUoW) -> ProductoDetalle:
+    """Deshace la baja lógica (limpia deleted_at). El producto queda no disponible."""
+    return service.reactivar(uow, producto_id)

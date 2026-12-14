@@ -7,7 +7,7 @@ import { Skeleton } from "@/shared/components/Skeleton";
 import { formatearPrecio } from "@/shared/lib/format";
 
 import { EstadoBadge } from "../components/EstadoBadge";
-import { formatearFecha, NOMBRE_FORMA_PAGO } from "../lib/estados";
+import { formatearFecha, NOMBRE_FORMA_PAGO } from "@/shared/lib/estadosPedido";
 import { usePedidos } from "../hooks/usePedidos";
 
 /** Cliente: sus pedidos, los más nuevos primero. */

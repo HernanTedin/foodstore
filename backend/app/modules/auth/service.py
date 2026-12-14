@@ -17,7 +17,7 @@ from app.core.security import (
     verify_password,
 )
 from app.modules.auth.models import RefreshToken
-from app.modules.auth.schemas import PasswordChangeRequest, RegisterRequest, UsuarioMe
+from app.modules.auth.schemas import PasswordChangeRequest, PerfilUpdate, RegisterRequest, UsuarioMe
 from app.modules.auth.uow import AuthUnitOfWork
 from app.modules.usuarios.models import Usuario
 
@@ -114,3 +114,19 @@ def cambiar_password(uow: AuthUnitOfWork, usuario_id: int, datos: PasswordChange
             )
         uow.usuarios.update(usuario, {"password_hash": hash_password(datos.password_nueva)})
         uow.refresh_tokens.revocar_todos(usuario_id)
+
+
+def actualizar_perfil(uow: AuthUnitOfWork, usuario_id: int, datos: PerfilUpdate) -> UsuarioMe:
+    with uow:
+        usuario = uow.usuarios.get_by_id(usuario_id)
+        if usuario is None:
+            raise AuthenticationError("Usuario inexistente", code="TOKEN_INVALID")
+        uow.usuarios.update(
+            usuario,
+            {
+                "nombre": datos.nombre.strip(),
+                "apellido": datos.apellido.strip(),
+                "telefono": (datos.telefono or "").strip() or None,
+            },
+        )
+        return to_usuario_me(usuario)

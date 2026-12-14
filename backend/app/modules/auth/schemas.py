@@ -52,3 +52,11 @@ class UsuarioMe(BaseModel):
     email: str
     telefono: str | None
     roles: list[str]
+
+
+class PerfilUpdate(BaseModel):
+    """Lo que cada usuario puede cambiar de sí mismo. El email y los roles no."""
+
+    nombre: str = Field(min_length=1, max_length=80)
+    apellido: str = Field(min_length=1, max_length=80)
+    telefono: str | None = Field(default=None, max_length=30)

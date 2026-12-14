@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { useEstadoLocal, useHorarios } from "@/features/configuracion/hooks/useLocal";
-import { useDirecciones } from "@/features/direcciones/hooks/useDirecciones";
+import { useEstadoLocal, useHorarios } from "@/shared/hooks/useLocalPublico";
+import { useDirecciones } from "@/shared/hooks/useDirecciones";
 import { EstadoVacio } from "@/shared/components/EstadoVacio";
 import { formatearApertura, formatearPrecio, resumirHorarios } from "@/shared/lib/format";
 import { mensajeError } from "@/shared/lib/mensajeError";

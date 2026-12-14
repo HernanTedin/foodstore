@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useIngredientes } from "@/features/ingredientes/hooks/useIngredientes";
+import { useIngredientes } from "@/shared/hooks/useIngredientes";
 import { EntityFormModal } from "@/shared/components/EntityFormModal";
 import { mensajeError } from "@/shared/lib/mensajeError";
 

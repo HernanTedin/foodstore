@@ -13,16 +13,17 @@ inventario con lotes, producción y panel de métricas. Funciona en celular y en
 1. [Funcionalidades](#funcionalidades)
 2. [Stack](#stack)
 3. [Requisitos](#requisitos)
-4. [Instalación paso a paso](#instalación-paso-a-paso)
+4. [Instalación paso a paso](#instalación-paso-a-paso) (desarrollo) · [Despliegue con Docker](#despliegue-con-docker-un-solo-comando)
 5. [Variables de entorno](#variables-de-entorno)
-6. [Usuarios y datos de prueba](#usuarios-y-datos-de-prueba)
-7. [Tests](#tests)
-8. [Arquitectura](#arquitectura)
-9. [Reglas de negocio](#reglas-de-negocio)
-10. [Decisiones de diseño](#decisiones-de-diseño)
-11. [Estructura de carpetas](#estructura-de-carpetas)
-12. [Solución de problemas](#solución-de-problemas)
-13. [Checklist de entrega](#checklist-de-entrega)
+6. [Video y capturas](#video-y-capturas)
+7. [Usuarios y datos de prueba](#usuarios-y-datos-de-prueba)
+8. [Tests](#tests)
+9. [Arquitectura](#arquitectura)
+10. [Reglas de negocio](#reglas-de-negocio)
+11. [Decisiones de diseño](#decisiones-de-diseño)
+12. [Estructura de carpetas](#estructura-de-carpetas)
+13. [Solución de problemas](#solución-de-problemas)
+14. [Checklist de entrega](#checklist-de-entrega)
 
 ---
 
@@ -32,9 +33,10 @@ inventario con lotes, producción y panel de métricas. Funciona en celular y en
 |---|---|
 | **Visitante** | Ver el catálogo (búsqueda, filtro por categoría, paginación), el detalle con ingredientes y alérgenos, y armar el carrito. |
 | **Cliente** (`CLIENT`) | Todo lo anterior + personalizar productos ("sin cebolla"), cargar direcciones con su ubicación, hacer el checkout (retiro o envío, efectivo o transferencia), seguir el estado de sus pedidos y cancelarlos con motivo. |
-| **Gestor de pedidos** (`PEDIDOS`) | Ver todos los pedidos con filtros, registrar pagos, avanzar estados (en preparación → en camino → entregado), cancelar con motivo y contactar al cliente por WhatsApp. |
-| **Gestor de stock** (`STOCK`) | Inventario de productos e insumos (stock real y disponible), cargar entradas, mermas y ajustes, lotes con vencimiento, órdenes de producción y alertas de stock bajo y vencimientos. |
-| **Administrador** (`ADMIN`) | Todo lo anterior + ABM de usuarios, categorías, ingredientes y productos (con foto y receta), configuración del local (horarios, días cerrados, zonas de entrega) y panel de métricas con gráficos. |
+| **Todos los usuarios** | **Mi perfil**: editar sus datos (nombre, apellido, teléfono) y cambiar la contraseña. |
+| **Gestor de pedidos** (`PEDIDOS`) | Panel con pedidos por estado y la cola de preparación. Ver todos los pedidos con filtros, registrar pagos, avanzar estados (en preparación → en camino → entregado), cancelar con motivo y contactar al cliente por WhatsApp. |
+| **Gestor de stock** (`STOCK`) | Panel con stock bajo, vencimientos, mermas y producción en curso. Inventario de productos e insumos (stock real y disponible), cargar entradas, mermas y ajustes, lotes con vencimiento, órdenes de producción y alertas de stock bajo y vencimientos. |
+| **Administrador** (`ADMIN`) | Todo lo anterior + ABM de usuarios, categorías, ingredientes y productos (con foto y receta, baja lógica y reactivación), configuración del local (horarios, días cerrados, zonas de entrega) y panel de métricas con gráficos. |
 
 ---
 
@@ -71,10 +73,10 @@ cd foodstore
 ### 2. Base de datos (Docker)
 
 ```powershell
-docker compose up -d
+docker compose up -d db
 ```
 
-Levanta PostgreSQL 16 en `127.0.0.1:5432` (usuario, clave y base: `foodstore`).
+Levanta solo PostgreSQL 16 en `127.0.0.1:5432` (usuario, clave y base: `foodstore`). Para levantar la aplicación completa en contenedores, ver [Despliegue con Docker](#despliegue-con-docker-un-solo-comando).
 
 ### 3. Backend
 
@@ -112,7 +114,7 @@ npm run dev
 ### Linux o macOS
 
 ```bash
-docker compose up -d
+docker compose up -d db
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt
@@ -122,6 +124,29 @@ uvicorn app.main:app --reload
 # en otra terminal:
 cd frontend && npm install && npm run dev
 ```
+
+### Despliegue con Docker (un solo comando)
+
+Toda la aplicación en contenedores, como en producción (sección 12.3 de la consigna):
+
+```powershell
+copy .env.example .env      # en Linux/macOS: cp .env.example .env
+docker compose up -d --build
+```
+
+| Qué | URL |
+|---|---|
+| Aplicación | http://localhost |
+| API (Swagger) | http://localhost/docs |
+
+| Servicio | Imagen | Qué hace | Puerto |
+|---|---|---|---|
+| `db` | postgres:16-alpine | Base de datos con volumen persistente y healthcheck | interno (y `127.0.0.1:5432` para desarrollar) |
+| `backend` | python:3.11-slim | Al iniciar corre `alembic upgrade head`, el seed y uvicorn. Guarda las imágenes en un volumen | interno 8000 |
+| `frontend` | node:22-alpine (multistage) | Compila la SPA con Vite, la deja en un volumen y termina | — |
+| `nginx` | nginx:1.28-alpine | Sirve la SPA (con fallback a `index.html`) y las imágenes, y enruta `/api/v1`, `/docs` y `/redoc` a la API | **80** |
+
+Nginx es la única entrada: la SPA y la API comparten origen, así que la cookie HttpOnly viaja sin CORS y `SameSite=Lax` protege contra CSRF. Con HTTPS, poner `ENVIRONMENT=production` para que las cookies sean `Secure`.
 
 ---
 
@@ -140,6 +165,15 @@ cd frontend && npm install && npm run dev
 | `ENVIRONMENT` | `development`, `production` o `test`. En `production` las cookies son `Secure` | `development` |
 | `MEDIA_DIR` | Carpeta de las imágenes de productos (vacía = `backend/media`) | `/app/media` |
 
+### Docker Compose (`.env` en la raíz, copiado de `.env.example`)
+
+| Variable | Para qué sirve |
+|---|---|
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Datos de la base que crea el contenedor |
+| `SECRET_KEY` | Firma de los JWT (obligatoria) |
+| `CORS_ORIGINS` | `["http://localhost"]` |
+| `ENVIRONMENT` | `development`, o `production` solo con HTTPS |
+
 ### Frontend (`frontend/.env`, opcional, copiado de `frontend/.env.example`)
 
 | Variable | Para qué sirve | Valor |
@@ -148,11 +182,51 @@ cd frontend && npm install && npm run dev
 
 ---
 
+## Video y capturas
+
+### Video de demostración
+
+▶️ **[Ver el video de demostración](PEGAR-AQUI-EL-ENLACE-DEL-VIDEO)** (5 a 10 minutos)
+
+### Capturas
+
+Hay 21 en [`docs/capturas/`](docs/capturas/): 18 en PC y 3 en celular.
+
+| Pantalla | Qué muestra |
+|---|---|
+| [![Catálogo público con búsqueda y filtro por categoría](docs/capturas/01-catalogo.jpg)](docs/capturas/01-catalogo.jpg) | Catálogo público con búsqueda y filtro por categoría |
+| [![Detalle con ingredientes, alérgenos y personalización](docs/capturas/02-detalle-producto.jpg)](docs/capturas/02-detalle-producto.jpg) | Detalle con ingredientes, alérgenos y personalización |
+| [![Carrito persistente con exclusiones](docs/capturas/03-carrito.jpg)](docs/capturas/03-carrito.jpg) | Carrito persistente con exclusiones |
+| [![Checkout: envío, costo por distancia y forma de pago](docs/capturas/04-checkout.jpg)](docs/capturas/04-checkout.jpg) | Checkout: envío, costo por distancia y forma de pago |
+| [![Mis pedidos (cliente)](docs/capturas/05-mis-pedidos.jpg)](docs/capturas/05-mis-pedidos.jpg) | Mis pedidos (cliente) |
+| [![Seguimiento del pedido con su historial](docs/capturas/06-seguimiento-pedido.jpg)](docs/capturas/06-seguimiento-pedido.jpg) | Seguimiento del pedido con su historial |
+| [![Panel de métricas (ingresos, pedidos por estado)](docs/capturas/07-panel-metricas.jpg)](docs/capturas/07-panel-metricas.jpg) | Panel de métricas (ingresos, pedidos por estado) |
+| [![Panel: más vendidos, stock para revisar y mermas](docs/capturas/08-panel-metricas-stock-y-mermas.jpg)](docs/capturas/08-panel-metricas-stock-y-mermas.jpg) | Panel: más vendidos, stock para revisar y mermas |
+| [![Gestión de pedidos del local](docs/capturas/09-gestion-de-pedidos.jpg)](docs/capturas/09-gestion-de-pedidos.jpg) | Gestión de pedidos del local |
+| [![Detalle del pedido para el local, con WhatsApp](docs/capturas/10-detalle-pedido-local.jpg)](docs/capturas/10-detalle-pedido-local.jpg) | Detalle del pedido para el local, con WhatsApp |
+| [![Inventario: stock real, disponible y mínimo](docs/capturas/11-inventario.jpg)](docs/capturas/11-inventario.jpg) | Inventario: stock real, disponible y mínimo |
+| [![Lotes con vencimiento y libro de movimientos](docs/capturas/12-lotes-y-movimientos.jpg)](docs/capturas/12-lotes-y-movimientos.jpg) | Lotes con vencimiento y libro de movimientos |
+| [![Órdenes de producción](docs/capturas/13-produccion.jpg)](docs/capturas/13-produccion.jpg) | Órdenes de producción |
+| [![ABM de productos](docs/capturas/14-abm-productos.jpg)](docs/capturas/14-abm-productos.jpg) | ABM de productos |
+| [![Formulario de producto con foto y receta](docs/capturas/15-producto-receta.jpg)](docs/capturas/15-producto-receta.jpg) | Formulario de producto con foto y receta |
+| [![Zona de entrega con tarifas](docs/capturas/16-zona-de-entrega.jpg)](docs/capturas/16-zona-de-entrega.jpg) | Zona de entrega con tarifas |
+| [![Horarios de atención](docs/capturas/17-horarios.jpg)](docs/capturas/17-horarios.jpg) | Horarios de atención |
+| [![ABM de usuarios y roles](docs/capturas/18-usuarios.jpg)](docs/capturas/18-usuarios.jpg) | ABM de usuarios y roles |
+| [![Celular: inicio de sesión](docs/capturas/19-celular-login.jpg)](docs/capturas/19-celular-login.jpg) | Celular: inicio de sesión |
+| [![Celular: catálogo](docs/capturas/20-celular-catalogo.jpg)](docs/capturas/20-celular-catalogo.jpg) | Celular: catálogo |
+| [![Celular: menú lateral](docs/capturas/21-celular-menu.jpg)](docs/capturas/21-celular-menu.jpg) | Celular: menú lateral |
+
+---
+
 ## Usuarios y datos de prueba
 
 ### Administrador
 
 El seed crea: **`admin@foodstore.com`** / **`FoodStore2026!`** (solo para desarrollo; cambiar en producción).
+
+### Cliente de demostración
+
+**`cliente.demo@foodstore.com`** / **`Demo-Cliente-2026!`**. No lo crea el seed: se registra desde **Crear cuenta** (en la base de desarrollo del autor ya existe, con pedidos de ejemplo).
 
 ### Otros roles
 
@@ -181,7 +255,7 @@ pytest
 pytest --cov=app.modules.pedidos --cov=app.modules.pagos --cov=app.modules.auth --cov-report=term-missing
 ```
 
-**76 tests.** Cobertura: **98 %** en pedidos, pagos y autenticación, 88 % en toda la app. Cubren autenticación, límite de intentos, pedidos (idempotencia, atomicidad, reglas, máquina de estados, historial), pagos, stock (ejemplo 8.4 de la consigna, FEFO, lotes vencidos), producción, elaborados y métricas.
+**88 tests.** Cobertura: **98 %** en pedidos, pagos y autenticación, 88 % en toda la app. Cubren autenticación, límite de intentos, pedidos (idempotencia, atomicidad, reglas, máquina de estados, historial), pagos, stock (ejemplo 8.4 de la consigna, FEFO, lotes vencidos), producción, elaborados y métricas.
 
 Para usar otro servidor de prueba: variable `TEST_DATABASE_URL`.
 
@@ -206,7 +280,11 @@ Módulos: `auth`, `usuarios`, `direcciones`, `categorias`, `productos` (incluye 
 
 ### Frontend: Feature-Sliced Design
 
-Cada funcionalidad vive en `src/features/<nombre>/` con sus `types`, `api`, `hooks`, `components` y `pages`. Lo reutilizable está en `src/shared/`.
+Cada funcionalidad vive en `src/features/<nombre>/` con sus `types`, `api`, `hooks`, `components` y `pages`. Lo que usan varias features (API, hooks y tipos de productos, categorías, ingredientes, direcciones y auth; estados del pedido; datos públicos del local) está en `src/shared/`.
+
+**Sin imports cruzados:** una feature nunca importa de otra, y `shared`/`store` nunca importan features. ESLint lo controla (`no-restricted-imports` en `eslint.config.js`): `npm run lint` falla si alguien lo rompe.
+
+Las páginas se cargan con `lazy` + `Suspense` (recharts, por ejemplo, solo se descarga al abrir el panel). Guards: `RutaSesion` (sin sesión → `/login`) y `RutaConRol` (sin el rol → `/unauthorized`); cualquier otra dirección muestra la página 404. Si la sesión vence y el refresh falla, se limpia y los guards mandan al login; un 403 nunca cierra la sesión.
 
 | Store (Zustand) | Qué guarda | ¿Persiste? |
 |---|---|---|
@@ -265,11 +343,14 @@ Diagrama entidad-relación en [`docs/food_store_erd.puml`](docs/food_store_erd.p
 
 ```
 foodstore/
-├── docker-compose.yml        # PostgreSQL 16
+├── docker-compose.yml        # db + backend + frontend + nginx (sección 12.3)
+├── .env.example              # Variables de Docker Compose
+├── nginx/default.conf        # SPA, /media y proxy a la API
 ├── docs/                     # Diagrama entidad-relación (.puml y .svg)
 ├── PRODUCT.md                # Descripción del producto
 ├── backend/
 │   ├── .env.example
+│   ├── Dockerfile
 │   ├── alembic/              # Migraciones
 │   ├── app/
 │   │   ├── core/             # Config, base de datos, seguridad, errores, UoW, repositorios base, FSM, rate limit
@@ -280,12 +361,13 @@ foodstore/
 │   └── tests/                # pytest
 └── frontend/
     ├── .env.example
+    ├── Dockerfile            # Multistage: compila la SPA
     └── src/
         ├── features/         # Una carpeta por funcionalidad
         ├── shared/           # api, componentes, layout, ui, utilidades
         ├── store/            # Stores de Zustand
-        ├── routes/           # Rutas y guards por rol
-        ├── pages/            # Inicio y páginas de resultado
+        ├── routes/           # Rutas, guards por rol y páginas diferidas (lazy)
+        ├── pages/            # Inicio, resultado, 403 y 404
         └── styles/           # Tailwind y colores
 ```
 
@@ -297,6 +379,8 @@ foodstore/
 |---|---|
 | `.venv\Scripts\activate` no se puede ejecutar | En PowerShell: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y volver a intentar. |
 | Error de conexión a la base | Verificar que Docker Desktop esté abierto y que `docker compose ps` muestre la base `healthy`. |
+| `docker compose up -d --build` falla con "Definí SECRET_KEY" | Falta el `.env` de la raíz: `copy .env.example .env`. |
+| El puerto 80 está ocupado | Cerrá el programa que lo usa (IIS, Skype, otro servidor) o cambiá `"80:80"` por `"8080:80"` en `docker-compose.yml` y entrá por http://localhost:8080 (sumalo a `CORS_ORIGINS`). |
 | El puerto 5432 está ocupado | Hay otro PostgreSQL instalado. Detenerlo o cambiar el puerto en `docker-compose.yml` y en `DATABASE_URL`. |
 | `ZoneInfoNotFoundError` | Falta la base de zonas horarias en Windows: `pip install -r backend\requirements.txt` (incluye `tzdata`). |
 | "Demasiados intentos fallidos" en el login | Esperar el tiempo indicado o reiniciar el backend (los contadores están en memoria). |
@@ -328,3 +412,5 @@ foodstore/
 | CE-16 Exclusive arcs y exclusiones de pedido | ✅ |
 | CE-17 Horario, cobertura, merma con motivo y FEFO | ✅ |
 | CE-18 Flujo completo de pedido con historial | ✅ |
+| CE-19 Capturas de al menos 10 pantallas | ✅ [21 capturas](#capturas) |
+| CE-20 Video de demostración de 5 a 10 minutos enlazado | ⏳ [enlace](#video-de-demostración) |

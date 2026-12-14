@@ -11,8 +11,8 @@ import { DireccionFormModal } from "../components/DireccionFormModal";
 import {
   useDirecciones,
   useDireccionesMutations,
-} from "../hooks/useDirecciones";
-import type { Direccion } from "../types/direcciones";
+} from "@/shared/hooks/useDirecciones";
+import type { Direccion } from "@/shared/types/direcciones";
 
 const BOTON =
   "rounded-md px-3 py-2 text-sm font-medium hover:bg-surface-muted md:px-2 md:py-1 md:text-xs focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";

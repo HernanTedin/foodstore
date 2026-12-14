@@ -41,6 +41,26 @@ class MetricasRepository:
         stmt = select(Pedido.estado_codigo, func.count(col(Pedido.id))).group_by(Pedido.estado_codigo)
         return {estado: int(n) for estado, n in self.session.exec(stmt).all()}
 
+    def pagos_por_estado(self) -> dict[str, int]:
+        stmt = select(Pago.mp_status, func.count(col(Pago.id))).group_by(Pago.mp_status)
+        return {estado: int(n) for estado, n in self.session.exec(stmt).all()}
+
+    def cola_preparacion(self, limite: int = 20) -> list[tuple[Pedido, int]]:
+        """Pedidos CONFIRMADO y EN_PREPARACION, los más viejos primero, con sus unidades."""
+        unidades = (
+            select(DetallePedido.pedido_id, func.sum(DetallePedido.cantidad).label("u"))
+            .group_by(DetallePedido.pedido_id)
+            .subquery()
+        )
+        stmt = (
+            select(Pedido, func.coalesce(unidades.c.u, 0))
+            .join(unidades, unidades.c.pedido_id == Pedido.id, isouter=True)  # type: ignore
+            .where(col(Pedido.estado_codigo).in_(("CONFIRMADO", "EN_PREPARACION")))
+            .order_by(col(Pedido.created_at), col(Pedido.id))
+            .limit(limite)
+        )
+        return [(p, int(u)) for p, u in self.session.exec(stmt).all()]
+
     def top_productos(self, zona: str, desde: date, hasta: date, limite: int) -> list[tuple[int, str, int, Decimal]]:
         dia = _dia_local(Pedido.created_at, zona)
         unidades = func.sum(DetallePedido.cantidad)

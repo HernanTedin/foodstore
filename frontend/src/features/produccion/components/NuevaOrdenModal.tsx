@@ -1,11 +1,10 @@
 import { useState } from "react";
 
-import { useInventario } from "@/features/inventario/hooks/useInventario";
 import { EntityFormModal } from "@/shared/components/EntityFormModal";
 import { mensajeError } from "@/shared/lib/mensajeError";
 import { Input } from "@/shared/ui/Input";
 
-import { useProduccionMutations } from "../hooks/useProduccion";
+import { useOpcionesProduccion, useProduccionMutations } from "../hooks/useProduccion";
 import type { OrdenProduccion } from "../types/produccion";
 
 const CAMPO =
@@ -23,8 +22,8 @@ export function NuevaOrdenModal({ onClose, onCreada }: Props) {
   const [id, setId] = useState("");
   const [cant, setCant] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const productos = useInventario("producto", "", false);
-  const insumos = useInventario("ingrediente", "", false);
+  const productos = useOpcionesProduccion("producto");
+  const insumos = useOpcionesProduccion("ingrediente");
   const opciones = que === "producto" ? (productos.data ?? []) : (insumos.data ?? []).filter((i) => i.es_elaborado);
 
   function enviar() {

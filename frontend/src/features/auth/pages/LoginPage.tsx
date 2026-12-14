@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router";
 
-import { authApi } from "@/features/auth/api/authApi";
+import { authApi } from "@/shared/api/authApi";
 import { toApiError } from "@/shared/api/apiError";
 import { useAuthStore } from "@/store/authStore";
 

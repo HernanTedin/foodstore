@@ -1,4 +1,4 @@
-import type { ProductoAdmin } from "@/features/productos/types/productos";
+import type { ProductoAdmin } from "@/shared/types/productos";
 import { formatearPrecio } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
 

@@ -1,14 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { etiquetaEstado } from "@/features/pedidos/lib/estados";
-import type { EstadoPedido } from "@/features/pedidos/types/pedidos";
+import { etiquetaEstado } from "@/shared/lib/estadosPedido";
+import type { EstadoPedido } from "@/shared/types/pedidos";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { formatearPrecio } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
 
-import { useMermas, useResumen, useStockBajo, useTopProductos, useVentas } from "../hooks/useMetricas";
+import {
+  useMermas,
+  usePanelPedidos,
+  useProduccionEnCurso,
+  useResumen,
+  useStockBajo,
+  useTopProductos,
+  useVentas,
+} from "../hooks/useMetricas";
 import { NOMBRE_MOTIVO, ultimosDias } from "../lib";
+import type { PedidoEnCola } from "../types/metricas";
 import { BarrasHorizontales } from "./BarrasHorizontales";
 import { Kpi, Tarjeta } from "./Tarjeta";
 import { VentasChart } from "./VentasChart";
@@ -16,23 +25,47 @@ import { VentasChart } from "./VentasChart";
 const RANGOS = [7, 30, 90];
 const ORDEN_ESTADOS: EstadoPedido[] = ["PENDIENTE", "CONFIRMADO", "EN_PREPARACION", "EN_CAMINO", "ENTREGADO", "CANCELADO"];
 
+const NOMBRE_PAGO: Record<string, string> = {
+  approved: "Aprobados",
+  pending: "Pendientes",
+  in_process: "En proceso",
+  rejected: "Rechazados",
+  cancelled: "Cancelados",
+  refunded: "Devueltos",
+};
+
+interface Props {
+  esAdmin: boolean;
+  esStock: boolean;
+  esPedidos: boolean;
+}
+
 /**
- * Panel con métricas. ADMIN ve todo; STOCK ve solo stock bajo, vencimientos y mermas.
+ * Panel según el rol (sección 11.6).
+ * - ADMIN: todo (ventas, pedidos, stock, producción, mermas y pagos).
+ * - PEDIDOS: pedidos por estado y cola de preparación.
+ * - STOCK: stock bajo, lotes por vencer, mermas y órdenes de producción.
  * El período elegido (7/30/90 días) se aplica a todos los gráficos.
  */
-export function PanelMetricas({ esAdmin }: { esAdmin: boolean }) {
+export function PanelMetricas({ esAdmin, esStock, esPedidos }: Props) {
   const [dias, setDias] = useState(30);
   const { desde, hasta } = ultimosDias(dias);
+  const veStock = esAdmin || esStock;
+  const vePedidos = esAdmin || esPedidos;
   const resumen = useResumen(esAdmin);
   const ventas = useVentas(desde, hasta, esAdmin);
   const top = useTopProductos(desde, hasta, esAdmin);
-  const stock = useStockBajo();
-  const mermas = useMermas(desde, hasta);
+  const stock = useStockBajo(veStock);
+  const mermas = useMermas(desde, hasta, veStock);
+  const pedidos = usePanelPedidos(vePedidos);
+  const produccion = useProduccionEnCurso(veStock);
   const r = resumen.data;
+  const porEstado = pedidos.data?.pedidos_por_estado;
 
   return (
     <div className="flex flex-col gap-4">
       {/* Filtro del período: una fila, arriba de los gráficos */}
+      {veStock && (
       <div role="group" aria-label="Período" className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-navy-500">Período:</span>
         {RANGOS.map((d) => (
@@ -47,6 +80,7 @@ export function PanelMetricas({ esAdmin }: { esAdmin: boolean }) {
           </button>
         ))}
       </div>
+      )}
 
       {esAdmin && (
         <>
@@ -75,18 +109,7 @@ export function PanelMetricas({ esAdmin }: { esAdmin: boolean }) {
               {ventas.data ? <VentasChart datos={ventas.data} /> : <Skeleton className="h-56 w-full" />}
             </Tarjeta>
             <Tarjeta titulo="Pedidos por estado" accion={<Link to="/pedidos" className="text-sm font-medium text-accent-700 hover:underline">Ver pedidos</Link>}>
-              {r ? (
-                <ul className="flex flex-col divide-y divide-surface-border text-sm">
-                  {ORDEN_ESTADOS.map((e) => (
-                    <li key={e} className="flex items-center justify-between py-2">
-                      <span className="text-navy-700">{etiquetaEstado(e)}</span>
-                      <span className="font-semibold text-navy-900 tabular-nums">{r.pedidos_por_estado[e] ?? 0}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Skeleton className="h-48 w-full" />
-              )}
+              <ListaEstados porEstado={porEstado} />
             </Tarjeta>
           </div>
 
@@ -108,6 +131,38 @@ export function PanelMetricas({ esAdmin }: { esAdmin: boolean }) {
         </>
       )}
 
+      {esPedidos && !esAdmin && (
+        <div className="grid gap-4 lg:grid-cols-[1fr_2fr]">
+          <Tarjeta titulo="Pedidos por estado" accion={<Link to="/pedidos" className="text-sm font-medium text-accent-700 hover:underline">Ver pedidos</Link>}>
+            <ListaEstados porEstado={porEstado} />
+          </Tarjeta>
+          <ColaPreparacion cola={pedidos.data?.cola_preparacion} />
+        </div>
+      )}
+
+      {esAdmin && (
+        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <ColaPreparacion cola={pedidos.data?.cola_preparacion} />
+          <Tarjeta titulo="Pagos por estado">
+            {!r ? (
+              <Skeleton className="h-24 w-full" />
+            ) : Object.keys(r.pagos_por_estado).length === 0 ? (
+              <p className="text-sm text-navy-500">Todavía no hay pagos registrados.</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-surface-border text-sm">
+                {Object.entries(r.pagos_por_estado).map(([estado, n]) => (
+                  <li key={estado} className="flex items-center justify-between py-2">
+                    <span className="text-navy-700">{NOMBRE_PAGO[estado] ?? estado}</span>
+                    <span className="font-semibold text-navy-900 tabular-nums">{n}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Tarjeta>
+        </div>
+      )}
+
+      {veStock && (
       <div className="grid gap-4 lg:grid-cols-2">
         <Tarjeta titulo="Stock para revisar" accion={<Link to="/inventario" className="text-sm font-medium text-accent-700 hover:underline">Ir a inventario</Link>}>
           {!stock.data ? (
@@ -154,6 +209,75 @@ export function PanelMetricas({ esAdmin }: { esAdmin: boolean }) {
           {!mermas.data && <Skeleton className="h-40 w-full" />}
         </Tarjeta>
       </div>
+      )}
+
+      {veStock && (
+        <Tarjeta titulo="Producción en curso" accion={<Link to="/produccion" className="text-sm font-medium text-accent-700 hover:underline">Ir a producción</Link>}>
+          {!produccion.data ? (
+            <Skeleton className="h-20 w-full" />
+          ) : produccion.data.length === 0 ? (
+            <p className="text-sm text-navy-500">No hay órdenes planificadas ni en proceso.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-surface-border text-sm">
+              {produccion.data.map((o) => (
+                <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="text-navy-900">
+                    #{o.id} · {Number(o.cantidad_a_producir).toLocaleString("es-AR")} × {o.nombre}
+                  </span>
+                  <Badge tone={o.estado === "EN_PROCESO" ? "neutral" : "accent"}>
+                    {o.estado === "EN_PROCESO" ? "En proceso" : "Planificada"}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tarjeta>
+      )}
     </div>
+  );
+}
+
+
+function ListaEstados({ porEstado }: { porEstado: Record<string, number> | undefined }) {
+  if (!porEstado) return <Skeleton className="h-48 w-full" />;
+  return (
+    <ul className="flex flex-col divide-y divide-surface-border text-sm">
+      {ORDEN_ESTADOS.map((e) => (
+        <li key={e} className="flex items-center justify-between py-2">
+          <span className="text-navy-700">{etiquetaEstado(e)}</span>
+          <span className="font-semibold text-navy-900 tabular-nums">{porEstado[e] ?? 0}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Pagados o en cocina, del que más espera al más nuevo. */
+function ColaPreparacion({ cola }: { cola: PedidoEnCola[] | undefined }) {
+  return (
+    <Tarjeta titulo="Cola de preparación" accion={<Link to="/pedidos" className="text-sm font-medium text-accent-700 hover:underline">Ver pedidos</Link>}>
+      {!cola ? (
+        <Skeleton className="h-32 w-full" />
+      ) : cola.length === 0 ? (
+        <p className="text-sm text-navy-500">No hay pedidos para preparar.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-surface-border text-sm">
+          {cola.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <Link to={`/pedidos/${p.id}`} className="font-medium text-accent-700 hover:underline">
+                Pedido #{p.id}
+              </Link>
+              <span className="text-navy-500">
+                {p.unidades} {p.unidades === 1 ? "producto" : "productos"} · {p.es_retiro ? "Retiro" : "Envío"} ·{" "}
+                {new Date(p.created_at).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}
+              </span>
+              <Badge tone={p.estado === "EN_PREPARACION" ? "neutral" : "accent"}>
+                {etiquetaEstado(p.estado as EstadoPedido, p.es_retiro)}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Tarjeta>
   );
 }

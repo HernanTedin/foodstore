@@ -32,7 +32,12 @@ class TooManyRequestsError(DomainError):
 
 
 def ip_de(request: Request) -> str:
-    """IP de quien hace el pedido. No se confía en X-Forwarded-For (lo puede falsear el cliente)."""
+    """IP de quien hace el pedido.
+
+    No se lee X-Forwarded-For a mano (lo puede falsear cualquiera). Detrás de Nginx (Docker),
+    uvicorn corre con --proxy-headers y es él quien reemplaza request.client por la IP real
+    que informa el proxy; el backend no publica puertos, así que solo Nginx le puede hablar.
+    """
     return request.client.host if request.client else "desconocida"
 
 

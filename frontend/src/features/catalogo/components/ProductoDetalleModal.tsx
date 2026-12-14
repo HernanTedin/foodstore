@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useProductoDetalle } from "@/features/productos/hooks/useProductos";
+import { useProductoDetalle } from "@/shared/hooks/useProductos";
 import { formatearPrecio } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
 import { Modal } from "@/shared/ui/Modal";

@@ -48,13 +48,7 @@ export const NAV: NavItem[] = [
     roles: ["ADMIN", "STOCK"],
     disponible: true,
   },
-  { label: "Usuarios", to: "/usuarios", roles: ["ADMIN"], disponible: true },
-  {
-    label: "Configuración",
-    to: "/configuracion",
-    roles: ["ADMIN"],
-    disponible: true,
-  },
+
   {
     label: "Direcciones",
     to: "/direcciones",
@@ -77,6 +71,19 @@ export const NAV: NavItem[] = [
     label: "Productos",
     to: "/productos",
     roles: ["ADMIN", "STOCK"],
+    disponible: true,
+  },
+  { label: "Usuarios", to: "/usuarios", roles: ["ADMIN"], disponible: true },
+  {
+    label: "Configuración",
+    to: "/configuracion",
+    roles: ["ADMIN"],
+    disponible: true,
+  },
+  {
+    label: "Mi perfil",
+    to: "/perfil",
+    roles: ["ADMIN", "STOCK", "PEDIDOS", "CLIENT"],
     disponible: true,
   },
 ];

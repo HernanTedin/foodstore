@@ -27,14 +27,23 @@ export function useTopProductos(desde: string, hasta: string, habilitado: boolea
   });
 }
 
-export function useStockBajo() {
-  return useQuery({ queryKey: ["metricas", "stock-bajo"], queryFn: metricasApi.stockBajo, refetchInterval: REFRESCO });
+export function useStockBajo(habilitado: boolean) {
+  return useQuery({ queryKey: ["metricas", "stock-bajo"], queryFn: metricasApi.stockBajo, enabled: habilitado, refetchInterval: REFRESCO });
 }
 
-export function useMermas(desde: string, hasta: string) {
+export function useMermas(desde: string, hasta: string, habilitado: boolean) {
   return useQuery({
     queryKey: ["metricas", "mermas", desde, hasta],
     queryFn: () => metricasApi.mermas(desde, hasta),
+    enabled: habilitado,
     placeholderData: keepPreviousData,
   });
+}
+
+export function usePanelPedidos(habilitado: boolean) {
+  return useQuery({ queryKey: ["metricas", "pedidos"], queryFn: metricasApi.panelPedidos, enabled: habilitado, refetchInterval: 30_000 });
+}
+
+export function useProduccionEnCurso(habilitado: boolean) {
+  return useQuery({ queryKey: ["metricas", "produccion"], queryFn: metricasApi.produccionEnCurso, enabled: habilitado, refetchInterval: REFRESCO });
 }

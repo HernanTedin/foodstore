@@ -9,7 +9,7 @@ from app.core.deps import require_roles
 from app.core.schemas import ErrorResponse
 from app.modules.admin import service
 from app.modules.admin.deps import get_metricas_uow
-from app.modules.admin.schemas import MermaPorMotivo, PuntoVentas, Resumen, StockBajo, TopProducto
+from app.modules.admin.schemas import MermaPorMotivo, PanelPedidos, PuntoVentas, Resumen, StockBajo, TopProducto
 from app.modules.admin.uow import MetricasUnitOfWork
 from app.modules.usuarios.models import Usuario
 
@@ -17,6 +17,7 @@ router = APIRouter(prefix="/admin/metrics", tags=["métricas"])
 
 MetricasUoW = Annotated[MetricasUnitOfWork, Depends(get_metricas_uow)]
 Admin = Annotated[Usuario, Depends(require_roles("ADMIN"))]
+AdminOPedidos = Annotated[Usuario, Depends(require_roles("ADMIN", "PEDIDOS"))]
 AdminOStock = Annotated[Usuario, Depends(require_roles("ADMIN", "STOCK"))]
 ERRORES = {401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 422: {"model": ErrorResponse}}
 
@@ -25,6 +26,12 @@ ERRORES = {401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 422: {"
 def resumen(_: Admin, uow: MetricasUoW) -> Resumen:
     """Ventas y pedidos del día, ticket promedio, pedidos por estado y cantidad bajo el mínimo."""
     return service.resumen(uow)
+
+
+@router.get("/pedidos", response_model=PanelPedidos, responses=ERRORES)  # type: ignore
+def panel_pedidos(_: AdminOPedidos, uow: MetricasUoW) -> PanelPedidos:
+    """Pedidos por estado y cola de preparación (para el gestor de pedidos)."""
+    return service.panel_pedidos(uow)
 
 
 @router.get("/ventas", response_model=list[PuntoVentas], responses=ERRORES)  # type: ignore

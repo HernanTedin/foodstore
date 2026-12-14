@@ -136,3 +136,12 @@ def test_cambio_de_contrasena(cliente: TestClient) -> None:
 
 def test_cookie_no_es_secure_fuera_de_produccion() -> None:
     assert settings.cookie_secure is False
+
+
+def test_editar_mi_perfil(cliente: TestClient) -> None:
+    r = cliente.put(f"{API}/auth/me", json={"nombre": " Lucía ", "apellido": "Gómez", "telefono": "261 555-0000"})
+    assert r.status_code == 200
+    assert (r.json()["nombre"], r.json()["apellido"], r.json()["telefono"]) == ("Lucía", "Gómez", "261 555-0000")
+    assert r.json()["roles"] == ["CLIENT"]  # el perfil no toca los roles
+    assert cliente.put(f"{API}/auth/me", json={"nombre": "", "apellido": "X"}).status_code == 422
+    assert TestClient(app).put(f"{API}/auth/me", json={"nombre": "A", "apellido": "B"}).status_code == 401

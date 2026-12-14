@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel
@@ -18,6 +18,8 @@ class Resumen(BaseModel):
     pedidos_por_estado: dict[str, int]
     productos_bajo_minimo: int
     insumos_bajo_minimo: int
+    # Pagos agrupados por estado (vocabulario de MercadoPago: approved, pending, ...).
+    pagos_por_estado: dict[str, int]
 
 
 class PuntoVentas(BaseModel):
@@ -45,3 +47,19 @@ class MermaPorMotivo(BaseModel):
     # Cantidades sumadas por libro (cada insumo en su propia unidad).
     cantidad_productos: Decimal
     cantidad_insumos: Decimal
+
+
+class PedidoEnCola(BaseModel):
+    id: int
+    estado: str
+    es_retiro: bool
+    unidades: int
+    created_at: datetime
+
+
+class PanelPedidos(BaseModel):
+    """Lo que necesita el gestor de pedidos: cuántos hay en cada estado y qué hay que preparar."""
+
+    pedidos_por_estado: dict[str, int]
+    # Pagados y en cocina, del más viejo al más nuevo (primero lo que más espera).
+    cola_preparacion: list[PedidoEnCola]

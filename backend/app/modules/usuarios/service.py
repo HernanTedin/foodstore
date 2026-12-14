@@ -111,3 +111,13 @@ def dar_de_baja(uow: UsuariosUnitOfWork, usuario_id: int, admin_id: int) -> None
         if usuario.deleted_at is not None:
             raise ConflictError("El usuario ya está dado de baja", code="YA_DADO_DE_BAJA")
         uow.usuarios.soft_delete(usuario)
+
+
+def reactivar(uow: UsuariosUnitOfWork, usuario_id: int) -> UsuarioRead:
+    """Deshace la baja lógica: el usuario vuelve a poder ingresar (si no está bloqueado)."""
+    with uow:
+        usuario = _get_or_404(uow, usuario_id)
+        if usuario.deleted_at is None:
+            raise ConflictError("El usuario ya está activo", code="YA_ACTIVO")
+        uow.usuarios.restore(usuario)
+        return to_read(usuario)

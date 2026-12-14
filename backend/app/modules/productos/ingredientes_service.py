@@ -94,3 +94,12 @@ def dar_de_baja(uow: ProductosUnitOfWork, ingrediente_id: int) -> None:
         if ingrediente.deleted_at is not None:
             raise ConflictError("El ingrediente ya está dado de baja", code="YA_DADO_DE_BAJA")
         uow.ingredientes.soft_delete(ingrediente)
+
+
+def reactivar(uow: ProductosUnitOfWork, ingrediente_id: int) -> IngredienteRead:
+    with uow:
+        ingrediente = _get_or_404(uow, ingrediente_id)
+        if ingrediente.deleted_at is None:
+            raise ConflictError("El ingrediente ya está activo", code="YA_ACTIVO")
+        uow.ingredientes.restore(ingrediente)
+        return to_read(ingrediente)

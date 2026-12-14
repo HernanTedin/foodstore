@@ -68,3 +68,9 @@ def cambiar_estado(usuario_id: int, body: EstadoUpdate, admin: Admin, uow: Usuar
 def dar_de_baja(usuario_id: int, admin: Admin, uow: UsuariosUoW) -> None:
     """Baja lógica: el usuario queda con deleted_at, no se borra de la base."""
     service.dar_de_baja(uow, usuario_id, admin.id or 0)
+
+
+@router.patch("/{usuario_id}/reactivar", response_model=UsuarioRead, responses=ERRORES)  # type: ignore
+def reactivar(usuario_id: int, _: Admin, uow: UsuariosUoW) -> UsuarioRead:
+    """Deshace la baja lógica (limpia deleted_at)."""
+    return service.reactivar(uow, usuario_id)

@@ -1,6 +1,6 @@
 import { Badge } from "@/shared/ui/Badge";
 
-import { etiquetaEstado, TONO_ESTADO } from "../lib/estados";
+import { etiquetaEstado, TONO_ESTADO } from "@/shared/lib/estadosPedido";
 import type { EstadoPedido } from "../types/pedidos";
 
 export function EstadoBadge({

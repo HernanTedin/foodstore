@@ -30,3 +30,7 @@ export function useProduccionMutations() {
     }),
   };
 }
+
+export function useOpcionesProduccion(tipo: "producto" | "ingrediente") {
+  return useQuery({ queryKey: ["produccion", "opciones", tipo], queryFn: () => produccionApi.opciones(tipo) });
+}

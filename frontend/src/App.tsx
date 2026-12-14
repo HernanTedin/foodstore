@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { RouterProvider } from "react-router";
 
-import { authApi } from "@/features/auth/api/authApi";
+import { authApi } from "@/shared/api/authApi";
 import { router } from "@/routes/router";
 import { useAuthStore } from "@/store/authStore";
 import { ConfirmModal } from "@/shared/ui/ConfirmModal";

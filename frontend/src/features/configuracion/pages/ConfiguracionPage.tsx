@@ -7,7 +7,9 @@ import { ERROR } from "../components/estilos";
 import { HorariosEditor } from "../components/HorariosEditor";
 import { LocalForm } from "../components/LocalForm";
 import { ZonasLista } from "../components/ZonasLista";
-import { useDiasBloqueados, useEstadoLocal, useHorarios, useLocalConfig, useZonas } from "../hooks/useLocal";
+import { useEstadoLocal, useHorarios } from "@/shared/hooks/useLocalPublico";
+
+import { useDiasBloqueados, useLocalConfig, useZonas } from "../hooks/useLocal";
 
 const SECCIONES = [
   { id: "local", label: "Local" },

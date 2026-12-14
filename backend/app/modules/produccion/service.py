@@ -7,6 +7,7 @@ Cada acción registra todos sus movimientos en una sola transacción, con el ord
 from datetime import UTC, datetime, time
 from decimal import Decimal
 
+from app.core import fsm
 from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.core.schemas import PageParams, Paginated
 from app.modules.produccion.models import EstadoOrdenEnum as E, OrdenProduccion
@@ -49,9 +50,10 @@ def _orden_o_404(uow: ProduccionUnitOfWork, orden_id: int) -> OrdenProduccion:
     return o
 
 
-def _exigir_estado(o: OrdenProduccion, *permitidos: E) -> None:
-    if o.estado not in permitidos:
-        raise ConflictError(f"La orden está {o.estado} y no admite esta acción", code="TRANSICION_INVALIDA")
+def _exigir_transicion(o: OrdenProduccion, hacia: E) -> None:
+    """Consulta el mapa de core/fsm.py antes de cada cambio de estado."""
+    if not fsm.orden_puede_pasar(str(o.estado), str(hacia)):
+        raise ConflictError(f"La orden está {o.estado} y no puede pasar a {hacia}", code="TRANSICION_INVALIDA")
 
 
 def _explosion(uow: ProduccionUnitOfWork, datos: OrdenCreate) -> tuple[str, list[tuple[int, str, Decimal]]]:
@@ -118,7 +120,7 @@ def iniciar(uow: ProduccionUnitOfWork, orden_id: int) -> OrdenRead:
     """PLANIFICADA → EN_PROCESO. No mueve stock."""
     with uow:
         o = _orden_o_404(uow, orden_id)
-        _exigir_estado(o, E.PLANIFICADA)
+        _exigir_transicion(o, E.EN_PROCESO)
         uow.ordenes.update(o, {"estado": E.EN_PROCESO})
         return _a_read(uow, o)
 
@@ -127,7 +129,7 @@ def completar(uow: ProduccionUnitOfWork, orden_id: int, datos: Completar) -> Ord
     """EN_PROCESO → COMPLETADA: por insumo LIBERACION_RESERVA + SALIDA; del resultado, ENTRADA."""
     with uow:
         o = _orden_o_404(uow, orden_id)
-        _exigir_estado(o, E.EN_PROCESO)
+        _exigir_transicion(o, E.COMPLETADA)
         oid = o.id or 0
         for r in uow.movimientos_ing.de_orden(oid, T.RESERVA):
             for tipo in (T.LIBERACION_RESERVA, T.SALIDA):
@@ -172,7 +174,7 @@ def cancelar(uow: ProduccionUnitOfWork, orden_id: int, datos: Cancelar) -> Orden
     """PLANIFICADA o EN_PROCESO → CANCELADA: LIBERACION_RESERVA por insumo. El stock real no se tocó."""
     with uow:
         o = _orden_o_404(uow, orden_id)
-        _exigir_estado(o, E.PLANIFICADA, E.EN_PROCESO)
+        _exigir_transicion(o, E.CANCELADA)
         oid = o.id or 0
         for r in uow.movimientos_ing.de_orden(oid, T.RESERVA):
             uow.movimientos_ing.create(

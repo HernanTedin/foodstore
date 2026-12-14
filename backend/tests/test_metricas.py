@@ -40,3 +40,21 @@ def test_mermas_por_motivo(admin: TestClient, crear_ingrediente: Callable[..., i
 def test_permisos(cliente: TestClient) -> None:
     assert cliente.get(f"{API}/admin/metrics/resumen").status_code == 403
     assert cliente.get(f"{API}/admin/metrics/stock-bajo").status_code == 403
+
+
+def test_panel_pedidos_y_pagos_por_estado(admin: TestClient, cliente: TestClient, crear_producto: Callable[..., dict]) -> None:
+    p = cliente.post(f"{API}/pedidos", json=pedido(crear_producto()["id"], 2), headers=clave()).json()
+    admin.post(f"{API}/pagos/{p['id']}", json={"monto": p["total"]}, headers=clave())
+    panel = admin.get(f"{API}/admin/metrics/pedidos").json()
+    assert panel["pedidos_por_estado"]["CONFIRMADO"] >= 1
+    cola = panel["cola_preparacion"]
+    assert any(x["id"] == p["id"] and x["unidades"] == 2 for x in cola)
+    assert [x["created_at"] for x in cola] == sorted(x["created_at"] for x in cola)  # el más viejo primero
+    assert admin.get(f"{API}/admin/metrics/resumen").json()["pagos_por_estado"]["approved"] >= 1
+
+
+def test_gestor_de_pedidos_ve_su_panel(admin: TestClient, cliente: TestClient) -> None:
+    yo = cliente.get(f"{API}/auth/me").json()
+    assert admin.put(f"{API}/usuarios/{yo['id']}/roles", json={"roles": ["PEDIDOS"]}).status_code == 200
+    assert cliente.get(f"{API}/admin/metrics/pedidos").status_code == 200
+    assert cliente.get(f"{API}/admin/metrics/resumen").status_code == 403

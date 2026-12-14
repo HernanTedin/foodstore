@@ -48,5 +48,10 @@ export function useUsuariosMutations() {
     onSuccess: refrescar,
   });
 
-  return { guardar, cambiarEstado, darDeBaja };
+  const reactivar = useMutation({
+    mutationFn: (id: number) => usuariosApi.reactivar(id),
+    onSuccess: refrescar,
+  });
+
+  return { guardar, cambiarEstado, darDeBaja, reactivar };
 }

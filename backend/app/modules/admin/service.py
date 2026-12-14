@@ -5,7 +5,15 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from app.core.errors import ValidationError
 from app.modules.admin.repository import hoy_en
-from app.modules.admin.schemas import MermaPorMotivo, PuntoVentas, Resumen, StockBajo, TopProducto
+from app.modules.admin.schemas import (
+    MermaPorMotivo,
+    PanelPedidos,
+    PedidoEnCola,
+    PuntoVentas,
+    Resumen,
+    StockBajo,
+    TopProducto,
+)
 from app.modules.admin.uow import MetricasUnitOfWork
 from app.modules.productos import stock_service
 
@@ -50,6 +58,18 @@ def resumen(uow: MetricasUnitOfWork) -> Resumen:
             pedidos_por_estado=uow.metricas.pedidos_por_estado(),
             productos_bajo_minimo=len(bajos_p),
             insumos_bajo_minimo=len(bajos_i),
+            pagos_por_estado=uow.metricas.pagos_por_estado(),
+        )
+
+
+def panel_pedidos(uow: MetricasUnitOfWork) -> PanelPedidos:
+    with uow:
+        return PanelPedidos(
+            pedidos_por_estado=uow.metricas.pedidos_por_estado(),
+            cola_preparacion=[
+                PedidoEnCola(id=p.id or 0, estado=p.estado_codigo, es_retiro=p.direccion_id is None, unidades=u, created_at=p.created_at)
+                for p, u in uow.metricas.cola_preparacion()
+            ],
         )
 
 

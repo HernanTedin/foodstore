@@ -3,25 +3,14 @@ import { api } from "@/shared/api/axiosInstance";
 import type {
   DiaBloqueado,
   DiaBloqueadoInput,
-  EstadoLocalPublico,
   Franja,
   LocalConfig,
   Zona,
   ZonaInput,
 } from "../types/configuracion";
 
-/** Lecturas públicas de la configuración (no exigen sesión). */
+/** Configuración del local (solo ADMIN). Las lecturas públicas están en shared/api/localApi. */
 export const configApi = {
-  async estadoLocal(): Promise<EstadoLocalPublico> {
-    const { data } = await api.get<EstadoLocalPublico>("/config/estado-local");
-    return data;
-  },
-
-  async horarios(): Promise<Franja[]> {
-    const { data } = await api.get<Franja[]>("/config/horarios");
-    return data;
-  },
-
   // --- solo ADMIN
   async local(): Promise<LocalConfig> {
     const { data } = await api.get<LocalConfig>("/config/local");

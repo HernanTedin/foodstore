@@ -143,7 +143,7 @@ def _mov_read(m: MovimientoStock | MovimientoIngrediente, codigos: dict[int, str
 
 
 def _stock_read(real: Decimal, disponible: Decimal, minimo: int) -> StockRead:
-    return StockRead(stock_real=real, stock_disponible=disponible, stock_minimo=minimo, bajo_minimo=real < minimo)
+    return StockRead(stock_real=real, stock_disponible=disponible, stock_minimo=minimo, bajo_minimo=disponible <= minimo)
 
 
 def _producto(uow: ProductosUnitOfWork, producto_id: int) -> Producto:
@@ -330,7 +330,7 @@ def filas_inventario(items: list[Any], stock: dict[int, tuple[Decimal, Decimal]]
             stock_minimo=x.stock_minimo,
             stock_real=real,
             stock_disponible=disp,
-            bajo_minimo=real < x.stock_minimo,
+            bajo_minimo=disp <= x.stock_minimo,  # 11.6: disponible ≤ mínimo
             es_elaborado=getattr(x, "es_elaborado", False),
         )
         if not solo_bajo_minimo or fila.bajo_minimo:

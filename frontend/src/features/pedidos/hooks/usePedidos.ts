@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { pedidosApi } from "../api/pedidosApi";
-import { esTerminal } from "../lib/estados";
+import { esTerminal } from "@/shared/lib/estadosPedido";
 import type {
   EstadoPedido,
   ItemPedidoInput,

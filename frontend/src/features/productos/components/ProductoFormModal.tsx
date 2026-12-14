@@ -1,8 +1,8 @@
 import { useState, type ChangeEvent } from "react";
 
-import { aplanar } from "@/features/categorias/lib/aplanar";
-import { useArbolCategorias } from "@/features/categorias/hooks/useCategorias";
-import { useIngredientes } from "@/features/ingredientes/hooks/useIngredientes";
+import { aplanar } from "@/shared/lib/aplanarCategorias";
+import { useArbolCategorias } from "@/shared/hooks/useCategorias";
+import { useIngredientes } from "@/shared/hooks/useIngredientes";
 import { EntityFormModal } from "@/shared/components/EntityFormModal";
 import { mensajeError } from "@/shared/lib/mensajeError";
 import { Input } from "@/shared/ui/Input";
@@ -11,8 +11,8 @@ import { Modal } from "@/shared/ui/Modal";
 import {
   useProductoDetalle,
   useProductosMutations,
-} from "../hooks/useProductos";
-import type { ProductoAdmin, ProductoDetalle } from "../types/productos";
+} from "@/shared/hooks/useProductos";
+import type { ProductoAdmin, ProductoDetalle } from "@/shared/types/productos";
 
 const MAX_IMAGEN_BYTES = 2 * 1024 * 1024; // 2 MB, igual que en el backend
 const UNIDADES = ["UN", "G", "KG", "ML", "L"];

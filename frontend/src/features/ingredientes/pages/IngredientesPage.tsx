@@ -13,8 +13,8 @@ import { IngredienteFormModal } from "../components/IngredienteFormModal";
 import {
   useIngredientes,
   useIngredientesMutations,
-} from "../hooks/useIngredientes";
-import type { FiltroAlergeno, IngredienteAdmin } from "../types/ingredientes";
+} from "@/shared/hooks/useIngredientes";
+import type { FiltroAlergeno, IngredienteAdmin } from "@/shared/types/ingredientes";
 
 const BOTON =
   "rounded-md px-3 py-2 text-sm font-medium hover:bg-surface-muted md:px-2 md:py-1 md:text-xs focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
@@ -32,7 +32,7 @@ export default function IngredientesPage() {
   const navigate = useNavigate();
   const openConfirm = useUiStore((s) => s.openConfirm);
   const puedeEscribir = useAuthStore((s) => s.hasRole("ADMIN"));
-  const { darDeBaja } = useIngredientesMutations();
+  const { darDeBaja, reactivar } = useIngredientesMutations();
   const { data, isLoading, isError } = useIngredientes({
     page,
     size: 10,
@@ -68,6 +68,26 @@ export default function IngredientesPage() {
           );
         } catch (e) {
           resultado(false, "No se pudo dar de baja", mensajeError(e));
+        }
+      },
+    });
+  }
+
+  function confirmarReactivar(i: IngredienteAdmin) {
+    openConfirm({
+      title: "Reactivar ingrediente",
+      message: `"${i.nombre}" vuelve a estar activo.`,
+      confirmLabel: "Reactivar",
+      onConfirm: async () => {
+        try {
+          await reactivar.mutateAsync(i.id);
+          resultado(
+            true,
+            "Ingrediente reactivado",
+            `"${i.nombre}" volvió a estar activo.`,
+          );
+        } catch (e) {
+          resultado(false, "No se pudo reactivar", mensajeError(e));
         }
       },
     });
@@ -111,7 +131,15 @@ export default function IngredientesPage() {
       key: "acciones",
       header: "Acciones",
       render: (i) =>
-        i.deleted_at ? null : (
+        i.deleted_at ? (
+          <button
+            type="button"
+            className={`${BOTON} text-accent-700`}
+            onClick={() => confirmarReactivar(i)}
+          >
+            Reactivar
+          </button>
+        ) : (
           <div className="flex flex-wrap gap-1">
             <button
               type="button"

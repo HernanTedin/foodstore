@@ -63,3 +63,9 @@ def actualizar(ingrediente_id: int, body: IngredienteUpdate, _: Admin, uow: Prod
 def dar_de_baja(ingrediente_id: int, _: Admin, uow: ProductosUoW) -> None:
     """Baja lógica del ingrediente."""
     service.dar_de_baja(uow, ingrediente_id)
+
+
+@router.patch("/{ingrediente_id}/reactivar", response_model=IngredienteRead, responses=ERRORES)  # type: ignore
+def reactivar(ingrediente_id: int, _: Admin, uow: ProductosUoW) -> IngredienteRead:
+    """Deshace la baja lógica (limpia deleted_at)."""
+    return service.reactivar(uow, ingrediente_id)

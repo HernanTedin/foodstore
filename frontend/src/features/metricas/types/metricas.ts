@@ -8,6 +8,29 @@ export interface Resumen {
   pedidos_por_estado: Record<string, number>;
   productos_bajo_minimo: number;
   insumos_bajo_minimo: number;
+  /** approved, pending, rejected… (vocabulario de MercadoPago). */
+  pagos_por_estado: Record<string, number>;
+}
+
+export interface PedidoEnCola {
+  id: number;
+  estado: string;
+  es_retiro: boolean;
+  unidades: number;
+  created_at: string;
+}
+
+export interface PanelPedidos {
+  pedidos_por_estado: Record<string, number>;
+  cola_preparacion: PedidoEnCola[];
+}
+
+/** Lo mínimo de una orden de producción para el panel. */
+export interface OrdenEnCurso {
+  id: number;
+  nombre: string;
+  cantidad_a_producir: string;
+  estado: "PLANIFICADA" | "EN_PROCESO";
 }
 
 export interface PuntoVentas {

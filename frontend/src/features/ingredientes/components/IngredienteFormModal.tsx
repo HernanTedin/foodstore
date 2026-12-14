@@ -4,8 +4,8 @@ import { EntityFormModal } from "@/shared/components/EntityFormModal";
 import { mensajeError } from "@/shared/lib/mensajeError";
 import { Input } from "@/shared/ui/Input";
 
-import { useIngredientesMutations } from "../hooks/useIngredientes";
-import type { IngredienteAdmin } from "../types/ingredientes";
+import { useIngredientesMutations } from "@/shared/hooks/useIngredientes";
+import type { IngredienteAdmin } from "@/shared/types/ingredientes";
 
 interface Props {
   /** null = crear uno nuevo; con datos = editar. */

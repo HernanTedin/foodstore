@@ -1,7 +1,7 @@
 import { api } from "@/shared/api/axiosInstance";
 import type { Paginated } from "@/shared/types/api";
 
-import type { EstadoOrden, OrdenInput, OrdenProduccion } from "../types/produccion";
+import type { EstadoOrden, OpcionProduccion, OrdenInput, OrdenProduccion } from "../types/produccion";
 
 export const produccionApi = {
   async listar(page: number, estado: EstadoOrden | ""): Promise<Paginated<OrdenProduccion>> {
@@ -24,6 +24,12 @@ export const produccionApi = {
   },
   async cancelar(id: number, motivo: string): Promise<OrdenProduccion> {
     const { data } = await api.patch<OrdenProduccion>(`/produccion/${id}/cancelar`, { motivo });
+    return data;
+  },
+  /** Qué se puede producir: productos o insumos (con su marca de elaborado). */
+  async opciones(tipo: "producto" | "ingrediente"): Promise<OpcionProduccion[]> {
+    const ruta = tipo === "producto" ? "/inventario/productos" : "/inventario/ingredientes";
+    const { data } = await api.get<OpcionProduccion[]>(ruta);
     return data;
   },
 };

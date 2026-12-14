@@ -1,3 +1,5 @@
+import type { EstadoPedido } from "@/shared/types/pedidos";
+
 /** Una línea que se manda al crear el pedido o al cotizarlo. */
 export interface ItemPedidoInput {
   producto_id: number;
@@ -53,13 +55,7 @@ export interface PedidoCreado {
 
 // ---------------------------------------------------------------- consultas
 
-export type EstadoPedido =
-  | "PENDIENTE"
-  | "CONFIRMADO"
-  | "EN_PREPARACION"
-  | "EN_CAMINO"
-  | "ENTREGADO"
-  | "CANCELADO";
+export type { EstadoPedido };
 
 export interface ClienteResumen {
   id: number;

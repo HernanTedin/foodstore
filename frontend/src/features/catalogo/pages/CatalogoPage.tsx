@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { TiendaHeader } from "@/features/carrito/components/TiendaHeader";
-import { useArbolCategorias } from "@/features/categorias/hooks/useCategorias";
-import type { CategoriaNodo } from "@/features/categorias/types/categorias";
-import { useProductos } from "@/features/productos/hooks/useProductos";
+import { TiendaHeader } from "@/shared/layout/TiendaHeader";
+import { useArbolCategorias } from "@/shared/hooks/useCategorias";
+import type { CategoriaNodo } from "@/shared/types/categorias";
+import { useProductos } from "@/shared/hooks/useProductos";
 import { EstadoVacio } from "@/shared/components/EstadoVacio";
 import { Paginacion } from "@/shared/components/Paginacion";
 import { Skeleton } from "@/shared/components/Skeleton";

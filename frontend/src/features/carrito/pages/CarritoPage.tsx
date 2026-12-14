@@ -2,14 +2,14 @@ import { useEffect } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Link } from "react-router";
 
-import { productosApi } from "@/features/productos/api/productosApi";
+import { productosApi } from "@/shared/api/productosApi";
 import { EstadoVacio } from "@/shared/components/EstadoVacio";
 import { formatearPrecio } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
 import { useAuthStore } from "@/store/authStore";
 import { CANTIDAD_MAXIMA, useCartStore } from "@/store/cartStore";
 
-import { TiendaHeader } from "../components/TiendaHeader";
+import { TiendaHeader } from "@/shared/layout/TiendaHeader";
 
 const PASO =
   "grid h-9 w-9 place-items-center rounded-lg border border-surface-border bg-surface text-lg text-navy-900 hover:bg-surface-muted disabled:opacity-40";

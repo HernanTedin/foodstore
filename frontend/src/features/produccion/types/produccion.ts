@@ -20,3 +20,10 @@ export interface OrdenInput {
   ingrediente_id: number | null;
   cantidad_a_producir: number;
 }
+
+/** Un producto o insumo que se puede elegir al planificar una orden. */
+export interface OpcionProduccion {
+  id: number;
+  nombre: string;
+  es_elaborado: boolean;
+}

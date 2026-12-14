@@ -6,7 +6,7 @@ import { CheckoutLayout } from "@/shared/layout/CheckoutLayout";
 import type { RolCodigo } from "@/shared/types/api";
 import { useAuthStore } from "@/store/authStore";
 
-/** Ruta que exige sesión iniciada. No arma ningún marco: eso lo decide cada rama. */
+/** Ruta que exige sesión iniciada (ProtectedRoute). No arma ningún marco: eso lo decide cada rama. */
 export function RutaSesion() {
   const status = useAuthStore((s) => s.status);
   if (status === "checking")
@@ -42,22 +42,9 @@ export function MarcoResultado() {
   return state.marco === "checkout" ? <MarcoCheckout /> : <MarcoPanel />;
 }
 
-/** Ruta que además exige alguno de los roles indicados. */
+/** Ruta que además exige alguno de los roles indicados (RoleBasedRoute). Sin el rol → /unauthorized. */
 export function RutaConRol({ roles }: { roles: RolCodigo[] }) {
   const hasRole = useAuthStore((s) => s.hasRole);
-  if (!hasRole(...roles)) {
-    return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-5xl font-bold text-accent-700">403</p>
-        <h1 className="mt-4 text-xl font-bold text-navy-900">
-          No tenés acceso a esta sección
-        </h1>
-        <p className="mt-2 text-sm text-navy-500">
-          Tu usuario no tiene el rol necesario. Si creés que es un error, hablá
-          con un administrador.
-        </p>
-      </div>
-    );
-  }
+  if (!hasRole(...roles)) return <Navigate to="/unauthorized" replace />;
   return <Outlet />;
 }

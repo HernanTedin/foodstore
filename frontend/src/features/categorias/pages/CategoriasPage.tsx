@@ -9,8 +9,8 @@ import { Badge } from "@/shared/ui/Badge";
 import { useUiStore } from "@/store/uiStore";
 
 import { CategoriaFormModal } from "../components/CategoriaFormModal";
-import { useCategorias, useCategoriasMutations } from "../hooks/useCategorias";
-import type { CategoriaAdmin } from "../types/categorias";
+import { useCategorias, useCategoriasMutations } from "@/shared/hooks/useCategorias";
+import type { CategoriaAdmin } from "@/shared/types/categorias";
 
 const BOTON =
   "rounded-md px-3 py-2 text-sm font-medium hover:bg-surface-muted md:px-2 md:py-1 md:text-xs focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
@@ -26,7 +26,7 @@ export default function CategoriasPage() {
 
   const navigate = useNavigate();
   const openConfirm = useUiStore((s) => s.openConfirm);
-  const { darDeBaja } = useCategoriasMutations();
+  const { darDeBaja, reactivar } = useCategoriasMutations();
   const { data, isLoading, isError } = useCategorias({
     page,
     size: 10,
@@ -56,6 +56,26 @@ export default function CategoriasPage() {
           );
         } catch (e) {
           resultado(false, "No se pudo dar de baja", mensajeError(e));
+        }
+      },
+    });
+  }
+
+  function confirmarReactivar(c: CategoriaAdmin) {
+    openConfirm({
+      title: "Reactivar categoría",
+      message: `"${c.nombre}" vuelve a estar activa.`,
+      confirmLabel: "Reactivar",
+      onConfirm: async () => {
+        try {
+          await reactivar.mutateAsync(c.id);
+          resultado(
+            true,
+            "Categoría reactivada",
+            `"${c.nombre}" volvió a estar activa.`,
+          );
+        } catch (e) {
+          resultado(false, "No se pudo reactivar", mensajeError(e));
         }
       },
     });
@@ -93,7 +113,15 @@ export default function CategoriasPage() {
       key: "acciones",
       header: "Acciones",
       render: (c) =>
-        c.deleted_at ? null : (
+        c.deleted_at ? (
+          <button
+            type="button"
+            className={`${BOTON} text-accent-700`}
+            onClick={() => confirmarReactivar(c)}
+          >
+            Reactivar
+          </button>
+        ) : (
           <div className="flex flex-wrap gap-1">
             <button
               type="button"

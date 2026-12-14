@@ -12,7 +12,7 @@ import {
   etiquetaEstado,
   formatearFecha,
   NOMBRE_FORMA_PAGO,
-} from "../lib/estados";
+} from "@/shared/lib/estadosPedido";
 import type { EstadoPedido, PedidoResumen } from "../types/pedidos";
 
 const CAMPO =

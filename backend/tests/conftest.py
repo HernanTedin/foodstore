@@ -12,6 +12,7 @@ Para usar otro servidor: variable de entorno TEST_DATABASE_URL.
 """
 
 import os
+import tempfile
 import uuid
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -57,6 +58,8 @@ _recrear_base(URL_PRUEBA)
 os.environ["DATABASE_URL"] = URL_PRUEBA
 os.environ.setdefault("SECRET_KEY", "clave-solo-para-tests-0123456789abcdef")
 os.environ["ENVIRONMENT"] = "test"
+# Las imágenes que suben los tests van a una carpeta temporal, no a backend/media.
+os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="foodstore-test-media-")
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402

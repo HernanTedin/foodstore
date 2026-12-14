@@ -1,5 +1,6 @@
 """Almacenamiento de imágenes en disco. En la base solo se guarda la URL."""
 import uuid
+from pathlib import Path
 
 from app.core.config import settings
 

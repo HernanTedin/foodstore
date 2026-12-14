@@ -64,3 +64,9 @@ def actualizar(categoria_id: int, body: CategoriaUpdate, _: Admin, uow: Categori
 def dar_de_baja(categoria_id: int, _: Admin, uow: CategoriasUoW) -> None:
     """Baja lógica. Falla con 409 si tiene subcategorías o productos activos."""
     service.dar_de_baja(uow, categoria_id)
+
+
+@router.patch("/{categoria_id}/reactivar", response_model=CategoriaRead, responses=ERRORES)  # type: ignore
+def reactivar(categoria_id: int, _: Admin, uow: CategoriasUoW) -> CategoriaRead:
+    """Deshace la baja lógica (limpia deleted_at)."""
+    return service.reactivar(uow, categoria_id)

@@ -252,3 +252,13 @@ def subir_imagen(uow: ProductosUnitOfWork, producto_id: int, contenido: bytes) -
         detalle = _detalle(uow, producto)
     borrar_imagen(anterior)  # solo después de confirmar el cambio
     return detalle
+
+
+def reactivar(uow: ProductosUnitOfWork, producto_id: int) -> ProductoDetalle:
+    """Deshace la baja lógica. Queda NO disponible: se habilita a mano cuando esté listo para vender."""
+    with uow:
+        producto = _get_or_404(uow, producto_id)
+        if producto.deleted_at is None:
+            raise ConflictError("El producto ya está activo", code="YA_ACTIVO")
+        uow.productos.restore(producto)
+        return _detalle(uow, producto)

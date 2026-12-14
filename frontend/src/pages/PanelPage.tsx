@@ -6,12 +6,14 @@ import { useAuthStore } from "@/store/authStore";
 const ACCESO =
   "flex flex-col gap-1 rounded-xl border border-surface-border bg-surface p-4 hover:shadow-md focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
 
-/** Inicio: métricas para ADMIN y STOCK; accesos rápidos y datos de la cuenta para el resto. */
+/** Inicio: panel según el rol para el personal; accesos rápidos y datos de la cuenta para el cliente. */
 export default function PanelPage() {
   const usuario = useAuthStore((s) => s.usuario);
   const hasRole = useAuthStore((s) => s.hasRole);
   const esAdmin = hasRole("ADMIN");
-  const veMetricas = esAdmin || hasRole("STOCK");
+  const esStock = hasRole("STOCK");
+  const esPedidos = hasRole("PEDIDOS");
+  const veMetricas = esAdmin || esStock || esPedidos;
 
   return (
     <div className="flex flex-col gap-4">
@@ -23,7 +25,7 @@ export default function PanelPage() {
       </div>
 
       {veMetricas ? (
-        <PanelMetricas esAdmin={esAdmin} />
+        <PanelMetricas esAdmin={esAdmin} esStock={esStock} esPedidos={esPedidos} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {hasRole("CLIENT") && (
@@ -37,12 +39,6 @@ export default function PanelPage() {
                 <span className="text-sm text-navy-500">Seguí el estado de lo que pediste.</span>
               </Link>
             </>
-          )}
-          {hasRole("PEDIDOS") && (
-            <Link to="/pedidos" className={ACCESO}>
-              <span className="font-semibold text-navy-900">Pedidos</span>
-              <span className="text-sm text-navy-500">Registrá pagos y avanzá los estados.</span>
-            </Link>
           )}
           <section className="rounded-xl border border-surface-border bg-surface p-4">
             <h2 className="font-semibold text-navy-900">Tu cuenta</h2>

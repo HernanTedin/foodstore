@@ -129,3 +129,17 @@ def dar_de_baja(uow: CategoriasUnitOfWork, categoria_id: int) -> None:
                 code="CATEGORIA_CON_PRODUCTOS",
             )
         uow.categorias.soft_delete(categoria)
+
+
+def reactivar(uow: CategoriasUnitOfWork, categoria_id: int) -> CategoriaRead:
+    """Deshace la baja lógica (limpia deleted_at). Su categoría padre tiene que estar activa."""
+    with uow:
+        categoria = _get_or_404(uow, categoria_id)
+        if categoria.deleted_at is None:
+            raise ConflictError("La categoría ya está activa", code="YA_ACTIVA")
+        if categoria.parent_id is not None:
+            padre = uow.categorias.get_by_id(categoria.parent_id)
+            if padre is None or padre.deleted_at is not None:
+                raise ConflictError("Primero reactivá la categoría padre", code="PADRE_INACTIVO")
+        uow.categorias.restore(categoria)
+        return _to_read(uow, categoria)

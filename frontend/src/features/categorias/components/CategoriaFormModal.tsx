@@ -7,9 +7,9 @@ import { Input } from "@/shared/ui/Input";
 import {
   useArbolCategorias,
   useCategoriasMutations,
-} from "../hooks/useCategorias";
-import { aplanar } from "../lib/aplanar";
-import type { CategoriaAdmin } from "../types/categorias";
+} from "@/shared/hooks/useCategorias";
+import { aplanar } from "@/shared/lib/aplanarCategorias";
+import type { CategoriaAdmin } from "@/shared/types/categorias";
 
 interface Props {
   /** null = crear una nueva; con datos = editar. */

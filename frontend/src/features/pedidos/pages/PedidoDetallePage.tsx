@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { formatearPrecio } from "@/shared/lib/format";
 import { mensajeError } from "@/shared/lib/mensajeError";
-import { useEstadoLocal } from "@/features/configuracion/hooks/useLocal";
+import { useEstadoLocal } from "@/shared/hooks/useLocalPublico";
 import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
 
@@ -19,7 +19,7 @@ import {
   NOMBRE_FORMA_PAGO,
   numeroWhatsApp,
   siguienteEstado,
-} from "../lib/estados";
+} from "@/shared/lib/estadosPedido";
 
 const TARJETA = "flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4";
 

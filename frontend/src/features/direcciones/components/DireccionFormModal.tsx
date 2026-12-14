@@ -4,8 +4,8 @@ import { EntityFormModal } from "@/shared/components/EntityFormModal";
 import { mensajeError } from "@/shared/lib/mensajeError";
 import { Input } from "@/shared/ui/Input";
 
-import { useDireccionesMutations } from "../hooks/useDirecciones";
-import type { Direccion } from "../types/direcciones";
+import { useDireccionesMutations } from "@/shared/hooks/useDirecciones";
+import type { Direccion } from "@/shared/types/direcciones";
 
 interface Props {
   /** null = crear una nueva; con datos = editar. */

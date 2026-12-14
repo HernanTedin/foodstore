@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { aplanar } from "@/features/categorias/lib/aplanar";
-import { useArbolCategorias } from "@/features/categorias/hooks/useCategorias";
+import { aplanar } from "@/shared/lib/aplanarCategorias";
+import { useArbolCategorias } from "@/shared/hooks/useCategorias";
 import { DataTable, type Column } from "@/shared/components/DataTable";
 import { FilterBar, type EstadoFiltro } from "@/shared/components/FilterBar";
 import { Paginacion } from "@/shared/components/Paginacion";
@@ -13,8 +13,8 @@ import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
 
 import { ProductoFormModal } from "../components/ProductoFormModal";
-import { useProductos, useProductosMutations } from "../hooks/useProductos";
-import type { FiltroDisponible, ProductoAdmin } from "../types/productos";
+import { useProductos, useProductosMutations } from "@/shared/hooks/useProductos";
+import type { FiltroDisponible, ProductoAdmin } from "@/shared/types/productos";
 
 const BOTON =
   "rounded-md px-3 py-2 text-sm font-medium hover:bg-surface-muted md:px-2 md:py-1 md:text-xs focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none";
@@ -36,7 +36,7 @@ export default function ProductosPage() {
   const openConfirm = useUiStore((s) => s.openConfirm);
   const puedeEscribir = useAuthStore((s) => s.hasRole("ADMIN"));
   const puedeDisponibilidad = useAuthStore((s) => s.hasRole("ADMIN", "STOCK"));
-  const { cambiarDisponibilidad, darDeBaja } = useProductosMutations();
+  const { cambiarDisponibilidad, darDeBaja, reactivar } = useProductosMutations();
   const { data: arbol } = useArbolCategorias();
   const { data, isLoading, isError } = useProductos({
     page,
@@ -65,6 +65,22 @@ export default function ProductosPage() {
           resultado(true, "Producto dado de baja", `"${p.nombre}" quedó inactivo.`);
         } catch (e) {
           resultado(false, "No se pudo dar de baja", mensajeError(e));
+        }
+      },
+    });
+  }
+
+  function confirmarReactivar(p: ProductoAdmin) {
+    openConfirm({
+      title: "Reactivar producto",
+      message: `"${p.nombre}" vuelve a estar activo, pero queda NO disponible: habilitalo cuando esté listo para vender.`,
+      confirmLabel: "Reactivar",
+      onConfirm: async () => {
+        try {
+          await reactivar.mutateAsync(p.id);
+          resultado(true, "Producto reactivado", `"${p.nombre}" volvió a estar activo.`);
+        } catch (e) {
+          resultado(false, "No se pudo reactivar", mensajeError(e));
         }
       },
     });
@@ -163,7 +179,15 @@ export default function ProductosPage() {
       key: "acciones",
       header: "Acciones",
       render: (p) =>
-        p.deleted_at ? null : (
+        p.deleted_at ? (
+          <button
+            type="button"
+            className={`${BOTON} text-accent-700`}
+            onClick={() => confirmarReactivar(p)}
+          >
+            Reactivar
+          </button>
+        ) : (
           <div className="flex flex-wrap gap-1">
             <button
               type="button"

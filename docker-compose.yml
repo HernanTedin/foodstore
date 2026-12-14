@@ -1,3 +1,11 @@
+# Food Store · despliegue completo con Docker Compose (sección 12.3)
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#   # App: http://localhost · Documentación de la API: http://localhost/docs
+#
+# Para desarrollar (backend con uvicorn y frontend con Vite en tu máquina),
+# levantá solo la base:   docker compose up -d db
 name: foodstore
 
 services:
@@ -5,18 +13,65 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: foodstore
-      POSTGRES_USER: foodstore
-      POSTGRES_PASSWORD: foodstore
+      POSTGRES_DB: ${POSTGRES_DB:-foodstore}
+      POSTGRES_USER: ${POSTGRES_USER:-foodstore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-foodstore}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # Solo en la propia PC (127.0.0.1), para desarrollar y correr los tests.
+    # La API y Nginx le hablan por la red interna de Docker.
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U foodstore -d foodstore"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-foodstore}:${POSTGRES_PASSWORD:-foodstore}@db:5432/${POSTGRES_DB:-foodstore}
+      SECRET_KEY: ${SECRET_KEY:?Definí SECRET_KEY en el archivo .env (copialo de .env.example)}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost"]}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      MEDIA_DIR: /app/media
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  frontend:
+    build: ./frontend
+    # Compila, copia la SPA al volumen y termina.
+    restart: "no"
+    volumes:
+      - spa:/spa
+
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - spa:/usr/share/nginx/html:ro
+      - media:/media:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:
+  media:
+  spa:

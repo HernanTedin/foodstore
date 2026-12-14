@@ -35,7 +35,7 @@ export default function UsuariosPage() {
 
   const navigate = useNavigate();
   const openConfirm = useUiStore((s) => s.openConfirm);
-  const { cambiarEstado, darDeBaja } = useUsuariosMutations();
+  const { cambiarEstado, darDeBaja, reactivar } = useUsuariosMutations();
   const { data, isLoading, isError } = useUsuarios({
     page,
     size: 10,
@@ -104,6 +104,25 @@ export default function UsuariosPage() {
     });
   }
 
+  function confirmarReactivar(u: UsuarioAdmin) {
+    openConfirm({
+      title: "Reactivar usuario",
+      message: `"${u.nombre} ${u.apellido}" vuelve a estar activo.`,
+      confirmLabel: "Reactivar",
+      onConfirm: async () => {
+        try {
+          await reactivar.mutateAsync(u.id);
+          exito(
+            "Usuario reactivado",
+            `${u.nombre} ${u.apellido} volvió a estar activo.`,
+          );
+        } catch (e) {
+          fallo(e);
+        }
+      },
+    });
+  }
+
   const columnas: Column<UsuarioAdmin>[] = [
     {
       key: "nombre",
@@ -145,7 +164,15 @@ export default function UsuariosPage() {
       key: "acciones",
       header: "Acciones",
       render: (u) =>
-        u.deleted_at ? null : (
+        u.deleted_at ? (
+          <button
+            type="button"
+            className={`${BOTON} text-accent-700`}
+            onClick={() => confirmarReactivar(u)}
+          >
+            Reactivar
+          </button>
+        ) : (
           <div className="flex flex-wrap gap-1">
             <button
               type="button"

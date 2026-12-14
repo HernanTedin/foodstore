@@ -1,6 +1,6 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
-import { authApi } from "@/features/auth/api/authApi";
+import { authApi } from "@/shared/api/authApi";
 import { ROL_NOMBRE } from "@/shared/layout/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
@@ -46,9 +46,14 @@ export function Header({ onAbrirMenu }: { onAbrirMenu: () => void }) {
             {usuario.roles.map((r) => ROL_NOMBRE[r]).join(" · ")}
           </p>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700">
+        <Link
+          to="/perfil"
+          aria-label="Mi perfil"
+          title="Mi perfil"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700 hover:ring-2 hover:ring-accent-600 focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none"
+        >
           {iniciales}
-        </span>
+        </Link>
         <button
           onClick={salir}
           className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-navy-700 hover:bg-surface-muted"
