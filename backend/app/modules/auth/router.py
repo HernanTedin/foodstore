@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.core.deps import CurrentUser
+from app.core.errors import AuthenticationError
+from app.core.rate_limit import ip_de, registrar_fallo_login, verificar_login
 from app.core.schemas import ErrorResponse
 from app.core.security import REFRESH_COOKIE, clear_auth_cookies, set_auth_cookies
 from app.modules.auth import service
@@ -32,14 +34,25 @@ def register(body: RegisterRequest, uow: AuthUoW) -> UsuarioMe:
     return service.registrar(uow, body)
 
 
-@router.post("/token", response_model=UsuarioMe, responses=ERRORES)  # type: ignore
+@router.post("/token", response_model=UsuarioMe, responses={**ERRORES, 429: {"model": ErrorResponse}})  # type: ignore
 def login(
+    request: Request,
     response: Response,
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     uow: AuthUoW,
 ) -> UsuarioMe:
-    """Login OAuth2 (username = email). Los tokens viajan solo en cookies HttpOnly."""
-    tokens, usuario = service.login(uow, form.username, form.password)
+    """Login OAuth2 (username = email). Los tokens viajan solo en cookies HttpOnly.
+
+    Más de 5 intentos fallidos por IP en 15 minutos → 429 con Retry-After.
+    """
+    ip = ip_de(request)
+    verificar_login(ip)
+    try:
+        tokens, usuario = service.login(uow, form.username, form.password)
+    except AuthenticationError:
+        # Solo cuentan las credenciales incorrectas (una cuenta bloqueada da 400 y no suma).
+        registrar_fallo_login(ip)
+        raise
     set_auth_cookies(response, tokens.access_token, tokens.refresh_token)
     return usuario
 

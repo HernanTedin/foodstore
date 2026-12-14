@@ -41,7 +41,7 @@ export default function ConfiguracionPage() {
       </div>
 
       {/* Pestañas: en el celular se desplazan de costado */}
-      <div role="tablist" aria-label="Secciones" className="-mx-1 flex gap-1 overflow-x-auto px-1">
+      <div role="tablist" aria-label="Secciones" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {SECCIONES.map((s) => (
           <button
             key={s.id}

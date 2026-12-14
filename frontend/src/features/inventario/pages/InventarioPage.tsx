@@ -30,7 +30,7 @@ export default function InventarioPage() {
         </Link>
       </div>
 
-      <div role="tablist" aria-label="Secciones" className="-mx-1 flex gap-1 overflow-x-auto px-1">
+      <div role="tablist" aria-label="Secciones" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {PESTANAS.map((p) => (
           <button
             key={p.id}

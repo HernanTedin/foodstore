@@ -7,7 +7,8 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
  * - Ante un 401 reintenta UNA vez llamando a /auth/refresh.
  */
 export const api = axios.create({
-  baseURL: "/api/v1",
+  // En desarrollo queda vacía: Vite redirige /api al backend (mismo origen, la cookie viaja sola).
+  baseURL: import.meta.env.VITE_API_URL || "/api/v1",
   withCredentials: true,
   headers: { Accept: "application/json" },
 });

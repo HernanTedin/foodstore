@@ -55,13 +55,16 @@ export function PanelMetricas({ esAdmin }: { esAdmin: boolean }) {
               [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 w-full" />)
             ) : (
               <>
-                <Kpi etiqueta="Ingresos de hoy" valor={formatearPrecio(r.ingresos_hoy)} detalle={`${r.pagos_hoy} pagos registrados`} />
+                <Kpi etiqueta="Ingresos de hoy" valor={formatearPrecio(r.ingresos_hoy)} detalle={r.pagos_hoy === 1 ? "1 pago registrado" : `${r.pagos_hoy} pagos registrados`} />
                 <Kpi etiqueta="Pedidos de hoy" valor={String(r.pedidos_hoy)} />
                 <Kpi etiqueta="Ticket promedio de hoy" valor={formatearPrecio(r.ticket_promedio)} />
                 <Kpi
                   etiqueta="Pendientes de pago"
                   valor={String(r.pedidos_por_estado.PENDIENTE ?? 0)}
-                  detalle={`${r.productos_bajo_minimo + r.insumos_bajo_minimo} ítems bajo el mínimo`}
+                  detalle={(() => {
+                    const n = r.productos_bajo_minimo + r.insumos_bajo_minimo;
+                    return n === 1 ? "1 ítem bajo el mínimo" : `${n} ítems bajo el mínimo`;
+                  })()}
                 />
               </>
             )}

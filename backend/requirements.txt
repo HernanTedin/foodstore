@@ -9,7 +9,9 @@ email-validator==2.4.0
 bcrypt==5.0.0
 pyjwt==2.15.1
 slowapi==0.1.10
+limits  # motor de slowapi: límite de intentos fallidos de login
 filetype==1.2.0
 pytest==8.4.2
+pytest-cov
 httpx==0.28.1
 tzdata>=2024.1

@@ -54,9 +54,16 @@ def _body(detail: str, code: str, field: str | None) -> dict:
 
 
 async def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
+    headers: dict[str, str] = {}
+    if exc.status_code == 401:
+        headers["WWW-Authenticate"] = "Bearer"  # sección 5.4
+    retry_after = getattr(exc, "retry_after", None)
+    if retry_after is not None:
+        headers["Retry-After"] = str(retry_after)  # 429: cuántos segundos esperar
     return JSONResponse(
         status_code=exc.status_code,
         content=_body(exc.detail, exc.code, exc.field),
+        headers=headers or None,
     )
 
 

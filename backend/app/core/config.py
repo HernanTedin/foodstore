@@ -18,10 +18,18 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
     ENVIRONMENT: Literal["development", "production", "test"] = "development"
+    # Carpeta de las imágenes subidas. Vacío = backend/media.
+    MEDIA_DIR: Path = BASE_DIR / "media"
 
     @property
     def cookie_secure(self) -> bool:
         return self.ENVIRONMENT == "production"
+
+    @field_validator("MEDIA_DIR", mode="before")
+    @classmethod
+    def media_por_defecto(cls, valor: object) -> object:
+        """MEDIA_DIR vacío en el .env usa la carpeta por defecto (y no la carpeta actual)."""
+        return BASE_DIR / "media" if valor in (None, "") else valor
 
     @field_validator("DATABASE_URL")
     @classmethod

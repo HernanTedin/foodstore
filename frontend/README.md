@@ -25,13 +25,20 @@ La aplicación queda en `http://localhost:5173`. Las llamadas a `/api` y `/media
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Revisa los tipos y genera la versión para producción |
 | `npm run preview` | Sirve la versión de producción generada |
+| `npm run lint` | Revisa el código con ESLint |
+
+## Variables de entorno
+
+Opcional: `frontend/.env` (ver `.env.example`). `VITE_API_URL` se deja vacía en desarrollo, porque Vite redirige `/api` y `/media` al backend.
 
 ## Estructura
 
 ```
 src/
 ├── shared/    # Piezas reutilizables: api, componentes, layout, ui
-├── features/  # Una carpeta por módulo (auth, usuarios, direcciones…)
+├── features/  # Una carpeta por funcionalidad: auth, catalogo, carrito, pedidos,
+│              # productos, ingredientes, categorias, usuarios, direcciones,
+│              # inventario, produccion, configuracion, metricas
 ├── store/     # Estado del cliente (Zustand)
 ├── routes/    # Rutas de la aplicación
 ├── pages/     # Páginas generales
@@ -41,6 +48,8 @@ src/
 ## Decisiones técnicas
 
 - **Estado del servidor:** TanStack Query (listas, cachés y recargas).
-- **Estado del cliente:** Zustand (sesión y modal de confirmación).
+- **Estado del cliente:** Zustand, cuatro stores tipados: `authStore` (sesión), `cartStore` (carrito, persistido en `localStorage`), `paymentStore` (checkout) y `uiStore` (modal de confirmación). Los componentes se suscriben por selector.
 - **Sesión:** los tokens viajan en cookies HttpOnly; el frontend nunca los lee.
 - **Confirmaciones y resultados:** modal propio y páginas `/success` y `/error`, sin `window.confirm` ni avisos flotantes.
+- **Gráficos:** Recharts en el panel de métricas.
+- **Mobile-first:** las tablas pasan a tarjetas en el celular y el menú lateral es un panel deslizable.

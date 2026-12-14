@@ -65,8 +65,9 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
       onClose={onClose}
       footer={
         sePuedePedir ? (
-          <>
-            <div className="flex items-center justify-center gap-2 sm:mr-auto">
+          // Un solo bloque: cantidad a la izquierda y botón a la derecha, también en el celular.
+          <div className="flex w-full items-center gap-3 sm:justify-end">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 aria-label="Una unidad menos"
@@ -92,11 +93,11 @@ export function ProductoDetalleModal({ productoId, onClose }: Props) {
             <button
               type="button"
               onClick={agregarAlCarrito}
-              className="h-11 rounded-lg bg-accent-600 px-5 text-sm font-semibold text-white hover:bg-accent-700"
+              className="h-11 flex-1 rounded-lg bg-accent-600 px-4 text-sm font-semibold text-white hover:bg-accent-700 sm:flex-none"
             >
               Agregar · {formatearPrecio(subtotal)}
             </button>
-          </>
+          </div>
         ) : (
           <p className="text-sm text-navy-500">
             {p.disponible ? "Sin stock por ahora. Volvé a mirar más tarde." : "Este producto no está disponible por ahora."}

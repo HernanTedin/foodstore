@@ -85,7 +85,7 @@ export default function ProduccionPage() {
         </button>
       </div>
 
-      <div role="group" aria-label="Filtrar por estado" className="-mx-1 flex gap-1 overflow-x-auto px-1">
+      <div role="group" aria-label="Filtrar por estado" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {(["", "PLANIFICADA", "EN_PROCESO", "COMPLETADA", "CANCELADA"] as const).map((e) => (
           <button
             key={e || "todas"}

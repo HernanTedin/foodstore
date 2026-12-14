@@ -1,8 +1,9 @@
 """Almacenamiento de imágenes en disco. En la base solo se guarda la URL."""
 import uuid
-from pathlib import Path
 
-MEDIA_DIR = Path(__file__).resolve().parents[2] / "media"
+from app.core.config import settings
+
+MEDIA_DIR = settings.MEDIA_DIR
 PRODUCTOS_DIR = MEDIA_DIR / "productos"
 MEDIA_URL = "/media"
 
