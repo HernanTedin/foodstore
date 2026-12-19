@@ -8,7 +8,7 @@ from app.modules.config.schemas import CotizacionEnvio, EstadoLocal
 
 class ItemPedido(BaseModel):
     producto_id: int
-    cantidad: int = Field(ge=1, le=20)
+    cantidad: int = Field(ge=1, le=99)
     # Ingredientes que el cliente pide sacar (solo los removibles de la receta, RN-12).
     exclusiones: list[int] = Field(default_factory=list)
 

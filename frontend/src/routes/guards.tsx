@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import type { ResultState } from "@/pages/ResultPage";
 import { AppLayout } from "@/shared/layout/AppLayout";
 import { CheckoutLayout } from "@/shared/layout/CheckoutLayout";
+import { TiendaHeader } from "@/shared/layout/TiendaHeader";
 import type { RolCodigo } from "@/shared/types/api";
 import { useAuthStore } from "@/store/authStore";
 
@@ -21,6 +22,26 @@ export function MarcoPanel() {
     <AppLayout>
       <Outlet />
     </AppLayout>
+  );
+}
+
+/**
+ * Marco de la tienda (catálogo y carrito), que son públicos.
+ * Con sesión: el mismo panel que el resto (menú lateral), así la navegación no cambia de lugar.
+ * Sin sesión: encabezado de tienda con el carrito y el botón Ingresar.
+ */
+export function MarcoTienda() {
+  const status = useAuthStore((s) => s.status);
+  if (status === "checking")
+    return <p className="p-8 text-navy-500">Cargando…</p>;
+  if (status === "authenticated") return <MarcoPanel />;
+  return (
+    <div className="min-h-dvh bg-surface-muted">
+      <TiendaHeader />
+      <main className="p-4 sm:p-6">
+        <Outlet />
+      </main>
+    </div>
   );
 }
 

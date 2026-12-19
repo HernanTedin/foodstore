@@ -26,7 +26,8 @@ export type NuevaLinea = Pick<
   "productoId" | "nombre" | "imagenUrl" | "precio" | "exclusiones"
 >;
 
-export const CANTIDAD_MAXIMA = 20;
+/** Tope por producto en un pedido (el backend valida lo mismo). El stock real lo controla el backend. */
+export const CANTIDAD_MAXIMA = 99;
 
 interface CartState {
   lineas: LineaCarrito[];

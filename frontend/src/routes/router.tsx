@@ -4,6 +4,7 @@ import {
   MarcoCheckout,
   MarcoPanel,
   MarcoResultado,
+  MarcoTienda,
   RutaConRol,
   RutaSesion,
 } from "@/routes/guards";
@@ -38,8 +39,14 @@ export const router = createBrowserRouter([
   // Públicas: se pueden ver sin iniciar sesión.
   { path: "/login", element: <Pagina componente={LoginPage} /> },
   { path: "/register", element: <Pagina componente={RegisterPage} /> },
-  { path: "/catalogo", element: <Pagina componente={CatalogoPage} /> },
-  { path: "/carrito", element: <Pagina componente={CarritoPage} /> },
+  // Tienda: pública, pero con sesión se ve dentro del panel (MarcoTienda decide).
+  {
+    element: <MarcoTienda />,
+    children: [
+      { path: "/catalogo", element: <Pagina componente={CatalogoPage} /> },
+      { path: "/carrito", element: <Pagina componente={CarritoPage} /> },
+    ],
+  },
 
   // Protegidas: exigen sesión. Cada rama elige su marco.
   {

@@ -1,6 +1,5 @@
 import { useState } from "react";
 
-import { TiendaHeader } from "@/shared/layout/TiendaHeader";
 import { useArbolCategorias } from "@/shared/hooks/useCategorias";
 import type { CategoriaNodo } from "@/shared/types/categorias";
 import { useProductos } from "@/shared/hooks/useProductos";
@@ -47,10 +46,9 @@ export default function CatalogoPage() {
     }`;
 
   return (
-    <div className="min-h-dvh bg-surface-muted">
-      <TiendaHeader />
+    <>
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:gap-5 sm:p-6">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:gap-5">
         <h1 className="text-2xl font-bold text-navy-900">Nuestro menú</h1>
 
         <input
@@ -137,11 +135,11 @@ export default function CatalogoPage() {
             />
           </div>
         )}
-      </main>
+      </div>
 
       {verId !== null && (
         <ProductoDetalleModal productoId={verId} onClose={() => setVerId(null)} />
       )}
-    </div>
+    </>
   );
 }

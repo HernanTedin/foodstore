@@ -2,6 +2,7 @@ import { NavLink } from "react-router";
 
 import { NAV } from "@/shared/layout/navigation";
 import { useAuthStore } from "@/store/authStore";
+import { useCartStore } from "@/store/cartStore";
 
 interface Props {
   /** Menú del celular abierto o cerrado (en pantalla grande siempre se ve). */
@@ -13,6 +14,7 @@ interface Props {
 function Links({ onNavegar }: { onNavegar?: () => void }) {
   const hasRole = useAuthStore((s) => s.hasRole);
   const items = NAV.filter((item) => hasRole(...item.roles));
+  const enCarrito = useCartStore((s) => s.itemCount());
 
   return (
     <nav className="space-y-1">
@@ -30,6 +32,11 @@ function Links({ onNavegar }: { onNavegar?: () => void }) {
             }
           >
             {item.label}
+            {item.to === "/carrito" && enCarrito > 0 && (
+              <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-accent-600 px-1.5 text-xs font-bold text-white">
+                {enCarrito}
+              </span>
+            )}
           </NavLink>
         ) : (
           <span
@@ -58,8 +65,8 @@ function Logo() {
 export function Sidebar({ menuAbierto, onCerrar }: Props) {
   return (
     <>
-      {/* Pantalla grande: barra fija a la izquierda. */}
-      <aside className="hidden w-60 shrink-0 flex-col bg-navy-900 p-4 md:flex">
+      {/* Pantalla grande: barra fija a la izquierda que acompaña el scroll (sticky). */}
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col self-start overflow-y-auto bg-navy-900 p-4 md:flex">
         <div className="mb-6 px-2">
           <Logo />
         </div>

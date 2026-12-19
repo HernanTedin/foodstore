@@ -9,7 +9,6 @@ import { Badge } from "@/shared/ui/Badge";
 import { useAuthStore } from "@/store/authStore";
 import { CANTIDAD_MAXIMA, useCartStore } from "@/store/cartStore";
 
-import { TiendaHeader } from "@/shared/layout/TiendaHeader";
 
 const PASO =
   "grid h-9 w-9 place-items-center rounded-lg border border-surface-border bg-surface text-lg text-navy-900 hover:bg-surface-muted disabled:opacity-40";
@@ -73,10 +72,15 @@ export default function CarritoPage() {
   const esCliente = hasRole("CLIENT");
 
   return (
-    <div className="min-h-dvh bg-surface-muted">
-      <TiendaHeader />
+    <>
 
-      <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-6">
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <Link
+          to="/catalogo"
+          className="self-start rounded-md text-sm font-medium text-accent-700 hover:underline"
+        >
+          ← Seguir comprando
+        </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-navy-900">Tu carrito</h1>
           {lineas.length > 0 && (
@@ -253,7 +257,7 @@ export default function CarritoPage() {
             </section>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </>
   );
 }
